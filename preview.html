@@ -1966,7 +1966,70 @@ const C2_SHAPES=[
  {w:2.16,l:4.62,r:.47,ax:1.48,b:.55,h:1.14,roof:1.96,cabin:[-1.05,.34],top:[-.75,.17],round:.94},
  {w:2.34,l:4.20,r:.73,ax:1.32,b:1.02,h:1.59,roof:2.35,cabin:[-.62,.80],top:[-.35,.60],round:.85}
 ];
-function makeCar(s,override=null){return MobileM1.enabled?m23MakeCar(s,override):m23DesktopMakeCar(s,override)}
+// M2.8: mobile Starter Coupe only; original metadata, wheel centres and cosmetics retained.
+function m28Starter(s,override){
+ const g=m23MakeCar(s,override),model=g.children[0],q=C2_SHAPES[0],paint=g.userData.paint[0];
+ const oldMats=new Set(),keepMats=new Set();
+ for(const o of [...model.children]){if(g.userData.wheels.includes(o)||o===g.userData.scratches||o.name==='body-glow')continue;o.traverse(n=>{if(n.isMesh){n.geometry.dispose();oldMats.add(n.material)}});model.remove(o)}
+ model.traverse(o=>{if(o.isMesh)keepMats.add(o.material)});keepMats.add(paint);oldMats.forEach(m=>{if(!keepMats.has(m))m.dispose()});
+ paint.roughness=.29;paint.metalness=.32;
+ // Modest lift in black paint preserves shape under the existing diffuse lighting.
+ if(g.userData.blackPaint&&!paint.map)paint.color.setHex(0x171c23);
+ const trim=new THREE.MeshStandardMaterial({color:0x151b22,roughness:.7,metalness:.15}),glass=new THREE.MeshStandardMaterial({color:0x102936,roughness:.18,metalness:.42}),metal=new THREE.MeshStandardMaterial({color:0x87949d,roughness:.3,metalness:.7}),red=new THREE.MeshStandardMaterial({color:0xff2639,emissive:0xf5192c,emissiveIntensity:1.15,roughness:.25}),white=new THREE.MeshStandardMaterial({color:0xdbeaff,emissive:0xb4d2f2,emissiveIntensity:.65,roughness:.25});
+ const body=new THREE.Group();body.name='m28-body';model.add(body);
+ function mesh(geo,mat,name,parent=body){const o=new THREE.Mesh(geo,mat);o.name=name;o.userData.c1OwnedMaterial=true;o.userData.paintable=mat===paint;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+ // Indexed parametric patches; analytical surfaces, no stacked box body or decal skins.
+ function patch(name,nu,nv,point,mat,flip=false){const p=[],uv=[],ix=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=i/nu,v=j/nv;const xyz=point(u,v);p.push(...xyz);uv.push(mat===paint?(xyz[0]/2+.5):u,mat===paint?(xyz[2]+1.775)/3.55:v)}for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;ix.push(...(flip?[a,c,b,b,c,d]:[a,b,c,b,d,c]))}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals();return mesh(geo,mat,name)}
+ const bell=(z,c,w)=>Math.exp(-(((z-c)/w)**2)),width=z=>.81+.105*Math.sin(Math.PI*(z+1.775)/3.55)+.025*bell(z,1.08,.38),deck=z=>.76+.13*Math.sin(Math.PI*(z+1.775)/3.55)+.035*bell(z,1.08,.4),arch=z=>{let y=.30;for(const a of [-q.ax,q.ax])if(Math.abs(z-a)<.42)y=Math.max(y,q.r+Math.sqrt(.42*.42-(z-a)**2));return y};
+ const endZ=(z,t)=>{const u=clamp((Math.abs(z)-1.25)/.525,0,1);return z-Math.sign(z)*.12*Math.abs(t)**6*u*u*(3-2*u)};
+ patch('m28-crowned-deck',12,48,(u,v)=>{const z=-1.775+3.55*v,t=2*u-1;return[t*width(z),deck(z)-.035*t*t-.025*t**4,endZ(z,t)]},paint,true);
+ for(const side of [-1,1]){
+  patch('m28-sculpted-flank',3,96,(u,v)=>{const z=-1.775+3.55*v,top=deck(z)-.06,bottom=arch(z);return[side*(width(z)-.065*(1-u)**2+.018*Math.sin(Math.PI*u)),bottom+(top-bottom)*u,endZ(z,1)]},paint,side<0);
+  // Inner arch returns stop inside the tyre's inner face; no surface across the opening.
+  for(const axle of [-q.ax,q.ax])patch('m28-wheel-arch-return',2,24,(u,v)=>{const a=Math.PI*v,z=axle+.42*Math.cos(a),y=q.r+.42*Math.sin(a);return[side*(width(z)-.065-.10*u),y,endZ(z,1)]},trim,side<0);
+ }
+ // Narrow floor remains between wheels, never through their tyre envelope.
+ patch('m28-floor',1,1,(u,v)=>[-.66+1.32*u,.27,-1.65+3.3*v],trim);
+ for(const rear of [false,true]){const z=rear?1.775:-1.775;patch(rear?'m28-rear-valance':'m28-nose',16,6,(u,v)=>{const t=2*u-1,y=.30+(deck(z)-.035*t*t-.025*t**4-.30)*v;return[t*(width(z)-.065*(1-v)**2+.018*Math.sin(Math.PI*v)),y,endZ(z,t)+(rear?1:-1)*.045*(1-t*t)*Math.sin(Math.PI*v)]},paint,!rear)}
+ // Continuous rounded fastback roof; glass occupies disjoint patches of its skin.
+ const roof=z=>{if(z<-.32){const t=(z+.96)/.64;return .875+.44*Math.sin(t*Math.PI/2)}if(z>.38){const t=(z-.38)/.69;return 1.315-.44*(1-Math.cos(t*Math.PI/2))}return 1.315+.025*Math.sin((z+.32)/.70*Math.PI)},cw=z=>.77-.09*Math.sin(Math.PI*(z+.96)/2.03);
+ for(const [a,b,mat,name]of [[-.96,-.88,paint,'cowl'],[-.88,-.35,glass,'windscreen'],[-.35,.42,paint,'roof'],[.42,1.0,glass,'rear-window'],[1,1.07,paint,'rear-window-frame']]){
+  patch('m28-'+name,8,8,(u,v)=>{const z=a+(b-a)*v,t=(2*u-1)*.88;return[t*cw(z),roof(z)+.035*(1-t*t),z]},mat,true);
+  for(const side of [-1,1])patch('m28-roof-edge',2,8,(u,v)=>{const z=a+(b-a)*v,t=side*(.88+.12*u);return[t*cw(z),roof(z)+.035*(1-t*t),z]},paint,side>0);
+ }
+ for(const side of [-1,1]){
+  for(const [a,b,mat]of [[-.96,-.79,paint],[-.79,.10,glass],[.10,.17,paint],[.17,.83,glass],[.83,1.07,paint]]){
+   patch('m28-side-glazing',4,8,(u,v)=>{const z=a+(b-a)*v;return[side*(.79*(1-u)+cw(z)*u+.012*Math.sin(Math.PI*u)),.865*(1-u)+roof(z)*u,z]},mat,side<0);
+  }
+ }
+ // Curved detail strips use real geometry, separated from the paint surface.
+ function tube(name,points,r,mat){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));return mesh(new THREE.TubeGeometry(curve,Math.max(8,points.length*3),r,5,false),mat,name)}
+ for(const side of [-1,1]){
+  const z=.55,x=side*(width(z)+.013);tube('m28-door-seam',[[side*(width(-.63)+.012),.75,-.63],[side*(width(-.55)-.005),.43,-.55],[side*(width(.52)-.01),.43,.52],[x,.74,z]],.006,trim);
+  tube('m28-door-handle',[[side*(width(.39)+.02),.76,.31],[side*(width(.39)+.025),.76,.47]],.018,metal);
+  const mirror=mesh(new THREE.SphereGeometry(1,10,6),paint,'m28-mirror');mirror.scale.set(.12,.065,.16);mirror.position.set(side*.94,1.0,-.55);
+  const lens=mesh(new THREE.SphereGeometry(1,10,6),glass,'m28-mirror-glass');lens.scale.set(.085,.044,.015);lens.position.set(side*.948,1.0,-.403);
+  const xx=side*.54;
+  // Rounded rear light signature: dark housing and a luminous perimeter with two blades.
+  const housing=mesh(new THREE.SphereGeometry(1,12,8),trim,'m28-tail-housing');housing.scale.set(.26,.105,.035);housing.position.set(xx,.625,1.818);
+  tube('m28-tail-signature',[[xx-.18,.67,1.851],[xx+.16,.67,1.851],[xx+.20,.63,1.852],[xx+.16,.575,1.851],[xx-.16,.575,1.851],[xx-.20,.62,1.852],[xx-.18,.67,1.851]],.014,red);
+  tube('m28-tail-blade',[[xx-.14,.622,1.854],[xx+.14,.622,1.854]],.008,red);
+  tube('m28-headlight',[[side*.35,.67,-1.82],[side*.59,.69,-1.785],[side*.74,.64,-1.715]],.023,white);
+  const exhaust=mesh(new THREE.CylinderGeometry(.062,.062,.16,12,1,true),metal,'m28-exhaust');exhaust.rotation.x=Math.PI/2;exhaust.position.set(side*.56,.32,1.78);
+ }
+ tube('m28-bumper-rear',[[-.78,.405,1.70],[-.55,.38,1.84],[0,.36,1.86],[.55,.38,1.84],[.78,.405,1.70]],.045,trim);
+ patch('m28-lower-intake',12,3,(u,v)=>{const t=2*u-1;return[.48*t*(.88+.12*Math.sin(Math.PI*v)),.39+.13*v,-1.83+.012*t*t]},trim,true);
+ tube('m28-front-splitter',[[-.74,.32,-1.71],[0,.29,-1.83],[.74,.32,-1.71]],.028,trim);
+ const plate=mesh(new THREE.PlaneGeometry(.29,.09),trim,'m28-plate');plate.position.set(0,.51,1.824);
+ // Round tyre shoulders, same radius, centres and tread width as before. Rim batches retained.
+ for(const wg of g.userData.wheels){const rubberBatch=wg.children.find(o=>o.isMesh&&o.material.color?.getHex()===0x101214);if(rubberBatch){rubberBatch.geometry.dispose();wg.remove(rubberBatch);const rubber=rubberBatch.material;const geo=new THREE.TorusGeometry(q.r-.035,.035,5,20);geo.rotateY(Math.PI/2);const sideA=mesh(geo,rubber,'m28-tyre-shoulder',wg);sideA.position.x=-.085;const sideB=mesh(geo.clone(),rubber,'m28-tyre-shoulder',wg);sideB.position.x=.085;const tread=mesh(new THREE.CylinderGeometry(q.r,q.r,.17,24,1,true),rubber,'m28-tread',wg);tread.rotation.z=Math.PI/2;for(const side of [-1,1]){const geo=new THREE.RingGeometry(.215,.305,24);geo.rotateY(side*Math.PI/2);const wall=mesh(geo,rubber,'m28-tyre-sidewall',wg);wall.position.x=side*.12}}const old=[];wg.traverse(o=>{if(o.isMesh)old.push(o.geometry)});compact(wg);old.forEach(o=>o.dispose());wg.children.forEach(o=>o.userData.c1OwnedMaterial=true)}
+ const originals=[];body.traverse(o=>{if(o.isMesh)originals.push(o.geometry)});compact(body);originals.forEach(o=>o.dispose());body.children.forEach(o=>{o.userData.c1OwnedMaterial=true;o.userData.paintable=o.material===paint;o.name='m28-material-batch'});
+ // Keep the owned texture/lifecycle and game-facing metadata from M2.3.
+ g.userData.m28Model=true;g.userData.m28ArchRadius=.42;
+ return g;
+}
+
+function makeCar(s,override=null){return MobileM1.enabled?(s===specs[0]?m28Starter(s,override):m23MakeCar(s,override)):m23DesktopMakeCar(s,override)}
 function m23DesktopMakeCar(s,override=null){
  const i=Math.max(0,specs.indexOf(s)),q=C2_SHAPES[i],look=override||C1.cars[i].look,g=new THREE.Group(),model=new THREE.Group();g.add(model);model.userData={length:q.l,width:q.w+(i===6?.48:.10)};
  const color=lookItem(look.color)?.color??s.color,glow=lookItem(look.glow),pattern=lookItem(look.pattern),black=look.color==='color-black';
