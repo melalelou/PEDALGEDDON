@@ -193,7 +193,77 @@ html.m1 body{position:fixed;inset:0;-webkit-text-size-adjust:100%;text-size-adju
 @media(max-width:700px){.m1 #garage #m22CarScroll button{grid-template-columns:1fr;grid-template-rows:26px auto auto;justify-items:center;text-align:center;min-height:68px;padding:3px}.m1 #garage #m22CarScroll img{grid-column:1;grid-row:1;width:56px;height:26px}.m1 #garage #m22CarScroll span{grid-row:2;font-size:9px}.m1 #garage #m22CarScroll small{grid-row:3}}
 .m1 #garage .m22Designs[data-category="pattern"],.m1 #garage .m22Designs[data-category="glow"]{grid-auto-columns:minmax(68px,1fr)}
 
-</style></head><body><canvas id="game"></canvas>
+</style><style>
+/* M2.10.1. Mobile garage only. Gameplay camera, HUD and desktop remain untouched. */
+.m1 #garage>.modal{padding:7px 9px;border-radius:12px}
+.m1 #garage .m210Garage{gap:5px}
+.m1 #garage .m210Garage header{min-height:30px;height:30px;padding-bottom:4px;gap:8px}
+.m1 #garage .m210Garage header>b{font-size:clamp(15px,2.3vw,23px)}
+.m1 #garage .m210Garage header button{min-height:34px;height:34px;width:38px}
+.m1 #garage #m2101GarageLogo{display:inline-flex;align-items:center;max-width:140px;max-height:28px;vertical-align:middle}
+.m1 #garage #m2101GarageLogo svg,.m1 #garage #m2101GarageLogo img{display:block;max-width:100%;max-height:28px;width:auto;height:auto}
+.m1 #garage .m22GarageBody{grid-template-columns:minmax(104px,12fr) minmax(0,70fr) minmax(126px,18fr);gap:8px}
+.m1 #garage .m22Cars{grid-template-rows:18px minmax(0,1fr) 18px;gap:1px}
+.m1 #garage .m22Cars>button{min-height:18px;height:18px;line-height:18px;font-size:19px}
+.m1 #garage #m22CarScroll{scroll-padding:3px;overscroll-behavior:contain}
+.m1 #garage #m22CarScroll button{grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;justify-items:stretch;text-align:left;align-content:center;min-height:44px;padding:3px 2px;margin-bottom:2px;column-gap:3px;border-radius:5px}
+.m1 #garage #m22CarScroll img{grid-column:1;grid-row:1/3;width:34px;height:33px;object-fit:contain}
+.m1 #garage #m22CarScroll span{grid-column:2;grid-row:1;font-size:9px;line-height:1.05}
+.m1 #garage #m22CarScroll small{grid-column:2;grid-row:2;font-size:7px;line-height:1.1;margin-top:2px}
+.m1 #garage #m22CarScroll button.selected{outline:none!important;border:1px solid #b4e740;box-shadow:inset 2px 0 #c0f13c;background:#b6e52d14!important}
+.m1 #garage .m22Middle{grid-template-rows:26px minmax(0,1fr) 30px 58px;gap:2px}
+.m1 #garage .m210Title{display:flex;align-items:baseline;gap:9px;min-width:0;white-space:nowrap;overflow:hidden}
+.m1 #garage .m210Title h3{font-size:clamp(17px,2.7vw,28px);line-height:1.05;margin:0;letter-spacing:-.5px;flex:none}
+.m1 #garage .m210Title small{font-size:8px;letter-spacing:0;white-space:normal;line-height:1.1}
+.m1 #garage .m210Title i{margin:0 3px}
+.m1 #garage #customPreview{max-width:none;margin:0;width:100%;height:100%;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 65%,#647f7a30,transparent 70%)}
+.m1 #garage #customPreview:before{z-index:0;left:11%;right:11%;bottom:2%;height:23%;background:radial-gradient(ellipse,#000b,transparent 68%);pointer-events:none}
+.m1 #garage #customPreview canvas{z-index:1}
+.m1 #garage .m210PreviewLabel{z-index:2;bottom:0;font-size:7px;line-height:9px;text-shadow:0 1px 3px #000}
+.m1 #garage .m210PreviewLabel:empty{display:none}
+.m1 #garage .m22Tabs{gap:2px}
+.m1 #garage .m22Tabs button{min-height:30px;font-size:9px;padding:2px;line-height:1.05}
+.m1 #garage .m22Designs{grid-template-rows:56px;grid-auto-columns:minmax(44px,1fr);gap:2px;padding:0 0 2px}
+.m1 #garage .m22Designs button{height:56px;min-height:56px;padding:2px 1px;gap:2px;font-size:9px}
+.m1 #garage .m22Designs button>span:not(.m221None){white-space:nowrap}
+.m1 #garage .m22Designs[data-category="pattern"] button>span{white-space:normal}
+.m1 #garage .m22Designs small{font-size:8px}
+.m1 #garage .m22Designs .m221Dot{width:22px;height:22px}
+.m1 #garage .m22Actions{align-self:start;max-height:100%;padding:8px;gap:8px;border-color:#7d978424;background:linear-gradient(145deg,#23313670,#10191e60)}
+.m1 #garage .m210Condition{gap:4px}
+.m1 #garage .m210Condition strong{font-size:20px}
+.m1 #garage .m210Condition progress{margin:0;width:100%;height:7px}
+.m1 #garage .m210Context{flex:0 1 auto;justify-content:flex-start;gap:5px;overflow:visible}
+.m1 #garage .m210Context b{font-size:13px}
+.m1 #garage .m210Context p{font-size:10px;line-height:1.2}
+.m1 #garage .m210Context small{font-size:9px;line-height:1.15}
+.m1 #garage .m210Buttons{gap:5px}
+.m1 #garage .m210Buttons button{min-height:40px;padding:5px 3px;font-size:10px}
+@media(max-width:740px){
+ .m1 #garage .m22GarageBody{grid-template-columns:100px minmax(0,1fr) 120px;gap:5px}
+ .m1 #garage .m210Garage header em{display:none!important}
+ .m1 #garage .m210Title{display:block}
+ .m1 #garage .m210Title h3{font-size:19px}
+ .m1 #garage .m210Title small{display:none}
+ .m1 #garage .m22Tabs button{font-size:8px}
+ .m1 #garage .m22Actions{padding:7px;gap:6px}
+}
+@media(max-height:320px){
+ .m1 #garage>.modal{padding:5px 7px}
+ .m1 #garage .m210Garage{gap:3px}
+ .m1 #garage .m210Garage header{height:28px;min-height:28px;padding-bottom:2px}
+ .m1 #garage .m22Middle{grid-template-rows:22px minmax(0,1fr) 28px 54px;gap:1px}
+ .m1 #garage .m210Title h3{font-size:19px}
+ .m1 #garage .m22Tabs button{min-height:28px}
+ .m1 #garage .m22Designs{grid-template-rows:52px}
+ .m1 #garage .m22Designs button{height:52px;min-height:52px}
+ .m1 #garage .m22Designs .m221Dot{width:20px;height:20px}
+ .m1 #garage .m22Actions{padding:6px;gap:5px}
+ .m1 #garage .m210Buttons button{min-height:36px;font-size:9px}
+}
+
+</style>
+</head><body><canvas id="game"></canvas>
 <div id="stats" class="panel"><div><small>LEVEL</small><br><strong id="level">1</strong></div><div><small>STRECKE</small><br><strong><span id="distance">0</span><small> m</small></strong></div><div><small>VERPASST</small><br><strong id="misses">0</strong></div><div><small>SCORE</small><br><strong id="score">0</strong></div><div><small>COINS</small><br><strong id="coins">0</strong></div><div><small>SPEED</small><br><strong><span id="speed">0</span><small> km/h</small></strong></div></div><div id="coinPenalty" aria-live="polite"></div>
 <div id="help" class="panel"><b>STEUERUNG</b><br>← → / A D lenken<br>↑ / W beschleunigen<br>↓ / S bremsen<br>R neu starten<br><br>Level 2 Kurven · Level 3 Steine · Level 4 Mauern · Level 5 Gegenverkehr. Zombies im Gegenverkehr kannst du treffen!</div>
 <div id="message">PEDALGEDDON<span>Mobile Phase M2.2 · Level 1</span></div><div id="tip">Die Radfahrer fahren in dieselbe Richtung – du holst sie von hinten ein.</div><div id="buttons"><button id="garageBtn">🚘 Garage</button><button id="pauseBtn">Ⅱ Pause</button></div>
@@ -267,13 +337,13 @@ function m210Choices(tab,look,i){if(tab==='future')return '<p class="m210Future"
 function m210Apply(){const i=Mobile22.selected,item=m210Choice(C1.candidate,i);if(i!==active||!unlocked.has(i)||!item)return false;let ok;if(item.id==='default'||item.value==='none'){C1.cars[i].look[item.type]=m210Value(item,i);C1.candidate=null;replacePlayerCar();hud();saveProgress(true);ok=true}else ok=applyCosmetic(item.id);renderGarage();return ok}
 function m210Actions(i,chosen){const s=specs[i],owned=unlocked.has(i),inUse=i===active,damage=inUse?V5.damage:C1.cars[i].damage,cost=Math.ceil(damage),condition=`<div class="m210Condition"><b>ZUSTAND</b><strong>${Math.round(100-damage)}<small> %</small></strong><progress max="100" value="${100-damage}"></progress></div>`;
  if(C1.confirmation&&inUse)return condition+`<div class="m210Context"><b>REPARATUR</b><p>${cost} Coins für 100 % Zustand</p></div><div class="m210Buttons"><button id="m22RepairConfirm" class="m210Primary">BESTÄTIGEN</button><button id="m22RepairCancel">ABBRECHEN</button></div>`;
- if(chosen){const free=m210Free(chosen,i),bought=m210Own(chosen,i),applied=m210Applied(chosen,i),missing=bought?0:Math.max(0,chosen.cost-coins);return condition+`<div class="m210Context"><small>DESIGN-VORSCHAU</small><b>${chosen.name}</b><p>${applied?'VERWENDET':free?'GRATIS · FÜR DIESES FAHRZEUG':bought?'GEKAUFT':chosen.cost+' COINS'}</p>${missing?`<small>${missing} Coins fehlen</small>`:''}${!inUse?'<small>Zuerst Fahrzeug verwenden.</small>':''}</div><div class="m210Buttons">${!inUse?`<button id="m22Use" class="m210Primary" ${!owned&&coins<s.cost?'disabled':''}>${owned?'FAHRZEUG VERWENDEN':'FAHRZEUG KAUFEN'}${owned?'':`<small>${s.cost} Coins</small>`}</button>`:`<button id="m22Apply" class="m210Primary" ${applied||missing?'disabled':''}>${applied?'✓ VERWENDET':bought?'VERWENDEN':'KAUFEN & VERWENDEN'}</button>`}<button id="m210Cancel">VORSCHAU BEENDEN</button></div>`}
- if(!owned)return condition+`<div class="m210Context"><small>FAHRZEUG GESPERRT</small><b>${s.cost.toLocaleString('de-CH')} COINS</b><p>${coins<s.cost?(s.cost-coins)+' Coins fehlen':'Bereit für deine Garage'}</p></div><div class="m210Buttons"><button id="m22Use" class="m210Primary" ${coins<s.cost?'disabled':''}>KAUFEN & VERWENDEN</button></div>`;
+ if(chosen){const free=m210Free(chosen,i),bought=m210Own(chosen,i),applied=m210Applied(chosen,i),missing=bought?0:Math.max(0,chosen.cost-coins);return `<div class="m210Context"><small>DESIGN-VORSCHAU</small><b>${chosen.name}</b><p>${applied?'VERWENDET':free?'GRATIS · FÜR DIESES FAHRZEUG':bought?'GEKAUFT':chosen.cost+' COINS'}</p>${missing?`<small>${missing} Coins fehlen</small>`:''}${!inUse?'<small>Zuerst Fahrzeug verwenden.</small>':''}</div><div class="m210Buttons">${!inUse?`<button id="m22Use" class="m210Primary" ${!owned&&coins<s.cost?'disabled':''}>${owned?'FAHRZEUG VERWENDEN':'FAHRZEUG KAUFEN'}${owned?'':`<small>${s.cost} Coins</small>`}</button>`:`<button id="m22Apply" class="m210Primary" ${applied||missing?'disabled':''}>${applied?'✓ VERWENDET':bought?'VERWENDEN':'KAUFEN & VERWENDEN'}</button>`}<button id="m210Cancel">VORSCHAU BEENDEN</button></div>`}
+ if(!owned)return `<div class="m210Context"><small>FAHRZEUG GESPERRT</small><b>${s.cost.toLocaleString('de-CH')} COINS</b><p>${coins<s.cost?(s.cost-coins)+' Coins fehlen':'Bereit für deine Garage'}</p></div><div class="m210Buttons"><button id="m22Use" class="m210Primary" ${coins<s.cost?'disabled':''}>KAUFEN & VERWENDEN</button></div>`;
  if(!inUse)return condition+`<div class="m210Context"><b>FREIGESCHALTET</b><p>${damage>=100?'Totalschaden: Fahrzeugwechsel beendet die Fahrt. Reparatur und Levelneustart nötig.':'Wechsel ohne Levelneustart'}</p></div><div class="m210Buttons"><button id="m22Use" class="m210Primary">VERWENDEN</button></div>`;
- return condition+`<div class="m210Context"><small>✓ FAHRZEUG IM EINSATZ</small><p>${D1.failed?'Nach Reparatur: Levelneustart':cost?'Vollreparatur: '+cost+' Coins':'Bereit für die Apokalypse'}</p></div><div class="m210Buttons"><button id="m22Repair" ${!cost||coins<cost?'disabled':''}>REPARIEREN<small>${cost} Coins</small></button>${damage>75&&coins<cost?'<button id="m22Aid">PANNENHILFE<small>Gratis · 25 % Zustand</small></button>':''}</div>`
+ return condition+`<div class="m210Context"><small>✓ VERWENDET</small><p>${D1.failed?'Nach Reparatur: Levelneustart':cost?'Vollreparatur: '+cost+' Coins':'Kein Reparaturbedarf'}</p></div><div class="m210Buttons"><button id="m22Repair" ${!cost||coins<cost?'disabled':''}>REPARIEREN<small>${cost} Coins</small></button>${damage>75&&coins<cost?'<button id="m22Aid">PANNENHILFE<small>Gratis · 25 % Zustand</small></button>':''}</div>`
 }
 function m22Garage(){const list=document.getElementById('carlist'),oldScroll=document.getElementById('m22CarScroll')?.scrollTop||0,dx=document.getElementById('m22DesignScroll')?.scrollLeft||0,i=Mobile22.selected,s=specs[i],owned=unlocked.has(i),chosen=m210Choice(C1.candidate,i),look={...C1.cars[i].look},tab=Mobile22.category;if(chosen)look[chosen.type]=m210Value(chosen,i);
- list.innerHTML=`<section class="m22Garage m210Garage"><header><b><em>PEDAL<span>GEDDON</span></em> CUSTOM <span>GARAGE</span></b><span>${coins.toLocaleString('de-CH')} <small>COINS</small></span><button id="m22GarageClose" aria-label="${D1.failed?'Zurück / nach Reparatur Level neu beginnen':'Garage schliessen'}">✕</button></header><div class="m22GarageBody"><nav class="m22Cars" aria-label="Fahrzeugauswahl"><button id="m22CarUp" aria-label="Fahrzeuge nach oben">⌃</button><div id="m22CarScroll">${specs.map((v,n)=>`<button data-m22-car="${n}" class="${n===i?'selected':''}" aria-pressed="${n===i}"><img id="m22Thumb${n}" alt="${v.name}" width="90" height="50"><span>${v.name.toUpperCase()}</span><small>${unlocked.has(n)?n===active?'✓ VERWENDET':'FREIGESCHALTET':'🔒 '+v.cost.toLocaleString('de-CH')+' Coins'}</small></button>`).join('')}</div><button id="m22CarDown" aria-label="Fahrzeuge nach unten">⌄</button></nav><section class="m22Middle"><div class="m210Title"><h3>${s.name.toUpperCase()}</h3><small>${Math.round(s.max*4.1)} KM/H <i> / </i> ${owned?'FREIGESCHALTET':'GESPERRT'}</small></div><div id="customPreview" aria-label="3D-Vorschau ${s.name}"><span class="m210PreviewLabel">${chosen&&!m210Applied(chosen,i)?'VORSCHAU · NOCH NICHT ANGEWENDET':'DEINE KONFIGURATION'}</span></div><nav class="m22Tabs">${[['color','BASIC COLORS'],['pattern','PATTERNS & DESIGNS'],['glow','GLOW COLORS'],['future','STICKERS & UPGRADES']].map(([t,n])=>`<button data-m22-tab="${t}" class="${tab===t?'selected':''}" aria-pressed="${tab===t}">${n}</button>`).join('')}</nav><div class="m22Designs" id="m22DesignScroll" data-category="${tab}">${m210Choices(tab,look,i)}</div></section><aside class="m22Actions" aria-label="Status und Aktionen">${m210Actions(i,chosen)}</aside></div></section>`;
+ list.innerHTML=`<section class="m22Garage m210Garage"><header><b><em id="m2101GarageLogo" aria-label="PEDALGEDDON"><!-- Future SVG: replace this fallback text inside this element. -->PEDAL<span>GEDDON</span></em> CUSTOM <span>GARAGE</span></b><span>${coins.toLocaleString('de-CH')} <small>COINS</small></span><button id="m22GarageClose" aria-label="${D1.failed?'Zurück / nach Reparatur Level neu beginnen':'Garage schliessen'}">✕</button></header><div class="m22GarageBody"><nav class="m22Cars" aria-label="Fahrzeugauswahl"><button id="m22CarUp" aria-label="Fahrzeuge nach oben">⌃</button><div id="m22CarScroll">${specs.map((v,n)=>`<button data-m22-car="${n}" class="${n===i?'selected':''}" aria-pressed="${n===i}"><img id="m22Thumb${n}" alt="${v.name}" width="90" height="50"><span>${v.name.toUpperCase()}</span><small>${unlocked.has(n)?n===active?'✓ VERWENDET':'✓ FREI':'🔒 '+v.cost.toLocaleString('de-CH')+' Coins'}</small></button>`).join('')}</div><button id="m22CarDown" aria-label="Fahrzeuge nach unten">⌄</button></nav><section class="m22Middle"><div class="m210Title"><h3>${s.name.toUpperCase()}</h3><small>${Math.round(s.max*4.1)} KM/H <i> / </i> ${owned?'FREIGESCHALTET':'GESPERRT'}</small></div><div id="customPreview" aria-label="3D-Vorschau ${s.name}"><span class="m210PreviewLabel">${chosen&&!m210Applied(chosen,i)?'VORSCHAU · NOCH NICHT ANGEWENDET':''}</span></div><nav class="m22Tabs">${[['color','BASIC COLORS'],['pattern','PATTERNS & DESIGNS'],['glow','GLOW COLORS'],['future','STICKERS & UPGRADES']].map(([t,n])=>`<button data-m22-tab="${t}" class="${tab===t?'selected':''}" aria-pressed="${tab===t}">${n}</button>`).join('')}</nav><div class="m22Designs" id="m22DesignScroll" data-category="${tab}">${m210Choices(tab,look,i)}</div></section><aside class="m22Actions" aria-label="Status und Aktionen">${m210Actions(i,chosen)}</aside></div></section>`;
  list.querySelectorAll('[data-m22-car]').forEach(b=>b.onclick=()=>m22Select(+b.dataset.m22Car));list.querySelectorAll('[data-m22-tab]').forEach(b=>b.onclick=()=>{Mobile22.category=b.dataset.m22Tab;if(Mobile22.category!=='future')C1.tab=Mobile22.category;C1.candidate=null;C1.confirmation=false;renderGarage()});list.querySelectorAll('[data-m22-item]').forEach(b=>b.onclick=()=>{C1.candidate=b.dataset.m22Item;C1.confirmation=false;renderGarage()});
  const bind=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};bind('m22GarageClose',closeGarage);bind('m22CarUp',()=>m22Scroll(-1));bind('m22CarDown',()=>m22Scroll(1));bind('m22Use',m22Use);bind('m22Apply',m210Apply);bind('m210Cancel',()=>{C1.candidate=null;renderGarage()});bind('m22Repair',()=>m22Repair());bind('m22RepairConfirm',()=>m22Repair(true));bind('m22RepairCancel',()=>{C1.confirmation=false;renderGarage()});bind('m22Aid',()=>m22Repair(false,true));
  for(let n=0;n<specs.length;n++){const key=n+JSON.stringify(C1.cars[n].look);let thumb=Mobile22.thumbs.get(n);if(!thumb||thumb.key!==key){m210Preview(C1.cars[n].look,n,true);thumb={key,url:C1.preview.r.domElement.toDataURL('image/png')};Mobile22.thumbs.set(n,thumb)}document.getElementById('m22Thumb'+n).src=thumb.url}
@@ -284,9 +354,22 @@ function m210Preview(look,index,thumb=false){
  if(!C1.preview)m210LegacyPreview(look,index);const p=C1.preview,host=document.getElementById('customPreview'),rect=host.getBoundingClientRect(),w=thumb?180:Math.max(1,Math.round(rect.width)),h=thumb?100:Math.max(1,Math.round(rect.height)),key=index+JSON.stringify(look)+C1.cars[index].damage;
  if(key!==C1.previewKey){if(p.model){p.s.remove(p.model);disposeCar(p.model)}p.model=makeCar(specs[index],look);p.model.position.set(0,0,0);p.s.add(p.model);C1.previewKey=key}
  if(!p.m210){const fill=new THREE.DirectionalLight(0xc5e7ff,.9);fill.position.set(-4,2,3);p.s.add(fill);p.m210=true}
- p.r.setPixelRatio(m1Dpr(1.5));p.r.setSize(w,h);p.cam.aspect=w/h;p.cam.fov=32;
- const box=new THREE.Box3().setFromObject(p.model),centre=box.getCenter(new THREE.Vector3()),direction=new THREE.Vector3(1,.48,-1.35).normalize(),up=new THREE.Vector3(0,1,0),right=new THREE.Vector3().crossVectors(up,direction).normalize(),vertical=new THREE.Vector3().crossVectors(direction,right).normalize(),vTan=Math.tan(p.cam.fov*Math.PI/360),hTan=vTan*p.cam.aspect;let distance=0;
- for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const v=new THREE.Vector3(x,y,z).sub(centre),depth=v.dot(direction);distance=Math.max(distance,depth+Math.abs(v.dot(right))/(hTan*.88),depth+Math.abs(v.dot(vertical))/(vTan*.86))}
+ p.r.setPixelRatio(m1Dpr(1.5));p.r.setSize(w,h);p.cam.aspect=w/h;p.cam.fov=30;
+ // Garage-only fit to actual visible vertices, not the empty corners of an enclosing box.
+ // Cache camera-space coordinates per model; resizing does not rebuild geometry.
+ const direction=new THREE.Vector3(1.5,.36,-1.15).normalize(),up=new THREE.Vector3(0,1,0),right=new THREE.Vector3().crossVectors(up,direction).normalize(),vertical=new THREE.Vector3().crossVectors(direction,right).normalize();
+ if(p.m2101Model!==p.model){
+  p.model.updateMatrixWorld(true);const points=[],v=new THREE.Vector3();p.model.traverseVisible(o=>{const a=o.isMesh&&o.geometry.attributes.position;if(a)for(let k=0;k<a.count;k++){v.fromBufferAttribute(a,k).applyMatrix4(o.matrixWorld);points.push([v.dot(right),v.dot(vertical),v.dot(direction)])}});
+  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(const v of points)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],v[k]);hi[k]=Math.max(hi[k],v[k])}
+  const mid=lo.map((x,k)=>(x+hi[k])*.5);p.m2101Centre=new THREE.Vector3().addScaledVector(right,mid[0]).addScaledVector(vertical,mid[1]).addScaledVector(direction,mid[2]);p.m2101Points=points.map(v=>v.map((x,k)=>x-mid[k]));p.m2101Model=p.model;
+ }
+ const centre=p.m2101Centre.clone(),vTan=Math.tan(p.cam.fov*Math.PI/360),kx=vTan*p.cam.aspect*.92,ky=vTan*.95;
+ // Solve the perspective fit and centring together. This removes the empty space
+ // above a low car without clipping the nearest wheels. No model scale changes.
+ let xlo=-Infinity,xhi=Infinity,ylo=-Infinity,yhi=Infinity,zmax=-Infinity;
+ for(const v of p.m2101Points){xlo=Math.max(xlo,v[0]+kx*v[2]);xhi=Math.min(xhi,v[0]-kx*v[2]);ylo=Math.max(ylo,v[1]+ky*v[2]);yhi=Math.min(yhi,v[1]-ky*v[2]);zmax=Math.max(zmax,v[2])}
+ const distance=Math.max((xlo-xhi)/(2*kx),(ylo-yhi)/(2*ky),zmax+.2);
+ centre.addScaledVector(right,(xlo+xhi)*.5).addScaledVector(vertical,(ylo+yhi)*.5);
  p.cam.position.copy(centre).addScaledVector(direction,distance);p.cam.lookAt(centre);p.cam.updateProjectionMatrix();host.appendChild(p.r.domElement);p.r.render(p.s,p.cam);
  if(!thumb&&typeof ResizeObserver!=='undefined'){if(!p.m210Observer)p.m210Observer=new ResizeObserver(entries=>{const e=entries[0];if(!garage||!MobileM1.enabled||e.target!==document.getElementById('customPreview'))return;const nw=Math.round(e.contentRect.width),nh=Math.round(e.contentRect.height);if(nw===p.m210Width&&nh===p.m210Height)return;p.m210Width=nw;p.m210Height=nh;const c=m210Choice(C1.candidate,Mobile22.selected),l={...C1.cars[Mobile22.selected].look};if(c)l[c.type]=m210Value(c,Mobile22.selected);m210Preview(l,Mobile22.selected)});p.m210Observer.disconnect();p.m210Width=w;p.m210Height=h;p.m210Observer.observe(host)}
 }
