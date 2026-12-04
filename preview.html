@@ -357,7 +357,7 @@ function m210Preview(look,index,thumb=false){
  p.r.setPixelRatio(m1Dpr(1.5));p.r.setSize(w,h);p.cam.aspect=w/h;p.cam.fov=30;
  // Garage-only fit to actual visible vertices, not the empty corners of an enclosing box.
  // Cache camera-space coordinates per model; resizing does not rebuild geometry.
- const direction=new THREE.Vector3(1.5,.36,-1.15).normalize(),up=new THREE.Vector3(0,1,0),right=new THREE.Vector3().crossVectors(up,direction).normalize(),vertical=new THREE.Vector3().crossVectors(direction,right).normalize();
+ const direction=new THREE.Vector3(1.5,.60,-1.15).normalize(),up=new THREE.Vector3(0,1,0),right=new THREE.Vector3().crossVectors(up,direction).normalize(),vertical=new THREE.Vector3().crossVectors(direction,right).normalize();
  if(p.m2101Model!==p.model){
   p.model.updateMatrixWorld(true);const points=[],v=new THREE.Vector3();p.model.traverseVisible(o=>{const a=o.isMesh&&o.geometry.attributes.position;if(a)for(let k=0;k<a.count;k++){v.fromBufferAttribute(a,k).applyMatrix4(o.matrixWorld);points.push([v.dot(right),v.dot(vertical),v.dot(direction)])}});
   const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(const v of points)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],v[k]);hi[k]=Math.max(hi[k],v[k])}
@@ -2472,9 +2472,23 @@ function m211Car(s,override,d){
  surface('narrow-underfloor',1,1,(u,v)=>[(2*u-1)*d.floorWidth,d.floor-.02,lo+.12+(hi-lo-.24)*v],trim);
  // A separately authored cabin network per vehicle controls rake, length, width and window layout.
  function cabinCurve(z,k){const r=d.cabin;let j=0;while(j<r.length-2&&z>r[j+1][0])j++;const a=r[j],b=r[j+1],h=b[0]-a[0],t=clamp((z-a[0])/h,0,1),slope=n=>(r[n+1][k]-r[n][k])/(r[n+1][0]-r[n][0]),tangent=n=>{if(n===0)return slope(0);if(n===r.length-1)return slope(n-1);const x=slope(n-1),y=slope(n);return x*y<=0?0:2*x*y/(x+y)};return (2*t*t*t-3*t*t+1)*a[k]+(t*t*t-2*t*t+t)*h*tangent(j)+(-2*t*t*t+3*t*t)*b[k]+(t*t*t-t*t)*h*tangent(j+1)}
- const cw=z=>cabinCurve(z,1),ch=z=>cabinCurve(z,2),cb=z=>cabinCurve(z,3);
- for(const [a,b,kind]of d.topPanels){const mat=kind==='glass'?glass:paint;surface('roof-windscreen',12,8,(u,v)=>{const z=a+(b-a)*v,t=(2*u-1)*.90;return[t*cw(z),ch(z)+d.crown*(1-t*t),z]},mat,true);for(const side of[-1,1])surface('roof-edge',2,8,(u,v)=>{const z=a+(b-a)*v,t=side*(.9+.1*u);return[t*cw(z),ch(z)+d.crown*(1-t*t),z]},paint,side>0)}
- for(const side of[-1,1])for(const[a,b,kind]of d.sidePanels)surface('side-window-pillar',4,10,(u,v)=>{const z=a+(b-a)*v;return[side*(d.cabinBase*(1-u)+cw(z)*u),cb(z)*(1-u)+ch(z)*u,z]},kind==='glass'?glass:paint,side<0,true);
+ // M2.11.1: shared cabin surface; no overlay roof and no changes to body or wheels.
+ const roofSpan=d.topPanels.find(p=>p[2]==='paint'&&p[1]-p[0]>.3),roofRise=[.018,.016,.013,.012,.015,.018,.022][i],roofCrown=[.047,.042,.038,.036,.044,.047,.052][i];
+ const roofArch=z=>{const t=clamp((z-roofSpan[0])/(roofSpan[1]-roofSpan[0]),0,1);return roofRise*Math.sin(Math.PI*t)**2};
+ const cw=z=>cabinCurve(z,1),ch=z=>cabinCurve(z,2)+roofArch(z),cb=z=>cabinCurve(z,3);
+ for(const [a,b,kind]of d.topPanels){const mat=kind==='glass'?glass:paint;surface('roof-windscreen',12,8,(u,v)=>{const z=a+(b-a)*v,t=(2*u-1)*.90;return[t*cw(z),ch(z)+roofCrown*(1-t*t)*Math.sin(Math.PI*clamp((z-d.cabin[0][0])/(d.cabin[d.cabin.length-1][0]-d.cabin[0][0]),0,1)),z]},mat,true);for(const side of[-1,1])surface('roof-edge',2,8,(u,v)=>{const z=a+(b-a)*v,t=side*(.9+.1*u);return[t*cw(z),ch(z)+roofCrown*(1-t*t)*Math.sin(Math.PI*clamp((z-d.cabin[0][0])/(d.cabin[d.cabin.length-1][0]-d.cabin[0][0]),0,1)),z]},paint,side>0)}
+ for(const side of[-1,1])for(const[a,b,kind]of d.sidePanels){
+  const point=(u,v)=>{const z=a+(b-a)*v;return[side*(d.cabinBase*(1-u)+cw(z)*u),cb(z)*(1-u)+ch(z)*u,z]};
+  if(kind==='glass'){
+   // Replace outer strips of the window with paint: shared edges, no stacked faces.
+   surface('side-glass',4,10,(u,v)=>point(.075+.835*u,v),glass,side<0,true);
+   surface('window-sill',1,10,(u,v)=>point(.075*u,v),paint,side<0,true);
+   surface('roof-window-rail',1,10,(u,v)=>point(.91+.09*u,v),paint,side<0,true);
+  }else surface('side-pillar',4,10,point,paint,side<0,true);
+ }
+ // Close the narrow fore/aft cabin ends between the shared belt and roof boundary.
+ for(const [z,front]of [[d.cabin[0][0],true],[d.cabin[d.cabin.length-1][0],false]])surface('cabin-end-closure',12,1,(u,v)=>[(2*u-1)*(d.cabinBase*(1-v)+cw(z)*v),cb(z)*(1-v)+ch(z)*v,z],paint,front);
+
  function tube(name,points,r,mat,closed=false){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)),closed,'catmullrom',closed?.05:.5);return add(new THREE.TubeGeometry(curve,Math.max(8,points.length*3),r,5,closed),mat,name)}
  function lampLoop(cx,cy,z,ww,hh){const r=Math.min(.035,hh*.25),pts=[[cx-ww/2+r,cy+hh/2,z],[cx+ww/2-r,cy+hh/2,z],[cx+ww/2,cy+hh/2-r,z],[cx+ww/2,cy-hh/2+r,z],[cx+ww/2-r,cy-hh/2,z],[cx-ww/2+r,cy-hh/2,z],[cx-ww/2,cy-hh/2+r,z],[cx-ww/2,cy+hh/2-r,z]];tube('signature',pts,.012,red,true)}
  const rearY=d.lights[0],rearDepth=d.lights[1];
