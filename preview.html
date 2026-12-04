@@ -1740,7 +1740,66 @@ function m29Rod(p,c,a,b,r=.025){a=new THREE.Vector3(...a);b=new THREE.Vector3(..
 function m29Loft(parent,color,rows,segments=10){const p=[],idx=[];for(const [y,rx,rz,z]of rows)for(let k=0;k<=segments;k++){const a=k/segments*Math.PI*2;p.push(Math.cos(a)*rx,y,z+Math.sin(a)*rz)}for(let j=0;j<rows.length-1;j++)for(let k=0;k<segments;k++){const a=j*(segments+1)+k,b=a+segments+1;idx.push(...(rows[1][0]>rows[0][0]?[a,b,a+1,a+1,b,b+1]:[a,a+1,b,a+1,b+1,b]))}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();const o=m29Part(parent,g,color,[0,0,0]);o.userData.m29Temporary=true;return o}
 function m29Batch(root,exclude=[]){root.updateWorldMatrix(true,true);const inv=root.matrixWorld.clone().invert(),p=[],n=[],colors=[],remove=[];for(const child of [...root.children]){if(exclude.includes(child))continue;child.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(inv.clone().multiply(o.matrixWorld));const a=g.attributes.position,b=g.attributes.normal,c=o.material.color;for(let i=0;i<a.count;i++){p.push(a.getX(i),a.getY(i),a.getZ(i));n.push(b.getX(i),b.getY(i),b.getZ(i));colors.push(c.r,c.g,c.b)}g.dispose();if(o.userData.m29Temporary)o.geometry.dispose()});remove.push(child)}remove.forEach(o=>root.remove(o));if(!p.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeBoundingSphere();const mesh=new THREE.Mesh(g,m29Tools().material);mesh.receiveShadow=true;root.add(mesh);return mesh}
 function m29Clear(root){root.traverse(o=>{if(o.isMesh)o.geometry.dispose()});root.clear()}
-function makeCyclist(){const g=m29LegacyMakeCyclist();if(MobileM1.enabled)m29Upgrade(g);return g}
+// M2.12.1: one deterministic appearance slot, preserving legacy simulation and random draws.
+function m212Mottle(mesh,amount){const p=mesh.geometry.attributes.position,c=mesh.geometry.attributes.color;for(let i=0;i<p.count;i++){const f=1-amount*(.5+.5*Math.sin(p.getX(i)*39+p.getY(i)*23+p.getZ(i)*31));c.setXYZ(i,c.getX(i)*f,c.getY(i)*f,c.getZ(i)*f)}c.needsUpdate=true;return mesh}
+function m212Upgrade(g){const d=g.userData,id=0,a={...d.appearance,width:1,height:1},variant=5,skin=0x81885a,cloth=0x626044,dark=0x233334,hair=0x34352b,helmet=0xb99b32;
+ // Keep the legacy roots, scales and wheel centres, used by collision and flight code.
+ m29Clear(d.rider);d.rider.scale.set(1,1,1);const visual=new THREE.Group();d.rider.add(visual);const shape=0,body=[ [.20,.13,.49],[.24,.15,.49],[.29,.19,.47],[.26,.155,.53],[.28,.18,.43],[.21,.135,.57] ][shape],sw=body[0]*a.width,depth=body[1],shoulderY=body[2]*a.height,hip=new THREE.Vector3(0,.15,.30),shirtType=2,pants=0x383c3c;
+ const torso=new THREE.Group();visual.add(torso);
+ m29Loft(torso,cloth,[[.13,.12,depth*.7,.30],[.19,sw*.75,depth,.26],[.30,sw*.9,depth*1.02,.17],[shoulderY-.06,sw,depth*.95,.04],[shoulderY,sw*.9,depth*.77,-.02],[shoulderY+.045,.105,.085,-.04],[shoulderY+.06,.065,.065,-.04]],12);
+ m29Ball(torso,pants,[0,.13,.30],[sw*.76,.105,.14]);m29Ball(torso,skin,[0,shoulderY+.085,-.04],[.076,.11,.075]);
+ // Fitted collar, asymmetric fabric tears, seams and hood/jacket geometry.
+ m29Loft(torso,dark,[[shoulderY+.015,.09,.078,-.04],[shoulderY+.045,.076,.07,-.04]],10);
+ if(shirtType===1){m29Ball(torso,cloth,[0,shoulderY+.005,.095],[.145,.12,.10]);for(const x of[-.05,.05])m29Rod(torso,0xc0b7a2,[x,shoulderY-.02,-depth],[x,shoulderY-.14,-depth*.8],.008)}
+ if(shirtType===2)m29Rod(torso,0xa8aaa0,[0,.20,.26-depth],[0,shoulderY-.04,-depth],.009);
+ for(let k=0;k<3;k++){const patch=m29Ball(torso,k===1?skin:0x39463d,[(k-1)*sw*.47,.24+k*.043,.17+depth*.94],[.045,.025,.012]);patch.rotation.z=.4*k}
+ if(shirtType===3)for(const x of[-sw*.7,sw*.7])m29Rod(torso,0xd5bf70,[x,.22,.26+depth*.65],[x,shoulderY-.07,.04+depth*.8],.012);
+ // Fitted commuter backpack and visible curved shoulder straps.
+ m29Loft(torso,0x353934,[[.18,.105,.05,.40],[.25,.148,.065,.37],[.40,.146,.07,.23],[shoulderY+.01,.10,.045,.13]],10);
+ for(const side of[-1,1]){m29Rod(torso,0x30372e,[side*.15,shoulderY-.01,-.025],[side*.14,.32,.035],.018);m29Rod(torso,0x30372e,[side*.14,.32,.035],[side*.13,.20,.27],.016);m29Rod(torso,0x79745a,[side*.07,.23,.12],[side*.13,.30,.065],.006);}
+ m212Mottle(m29Batch(torso),.045);torso.children[0].castShadow=true;
+ const head=new THREE.Group();head.position.set(0,shoulderY+.245,-.075);visual.add(head);d.head=head;
+ const skull=new THREE.Group();head.add(skull);
+ m29Loft(skull,skin,[[-.18,.065,.063,-.016],[-.145,.105,.083,-.008],[-.085,.137,.107,.002],[.0,.151,.117,.012],[.09,.151,.125,.02],[.16,.128,.108,.026],[.205,.07,.07,.024],[.217,.006,.006,.024]],14);
+ for(const side of[-1,1]){m29Ball(skull,skin,[side*.154,-.016,.005],[.032,.060,.025]);m29Ball(skull,0x59604a,[side*.173,-.017,-.011],[.011,.033,.014]);m29Ball(skull,skin,[side*.103,-.026,-.083],[.052,.039,.037]);m29Ball(skull,0x68704d,[side*.115,-.08,-.064],[.027,.047,.018]);}
+ m212Mottle(m29Batch(skull),.07);skull.children[0].castShadow=true;
+ const face=new THREE.Group();face.userData.m29NearOnly=true;head.add(face);d.eyes=[];
+ for(const side of[-1,1]){const eye=new THREE.Group();eye.name='eye-white';eye.position.set(side*.065,.036+(side<0?.009:0),-.117);eye.userData.m29NearOnly=true;head.add(eye);d.eyes.push(eye);
+ m29Ball(eye,0x48513e,[0,-.006,0],[.052,.042,.022]);
+ m29Ball(eye,0xc3c5a5,[0,-.003,-.014],[.044,side<0?.020:.026,.020]);
+ m29Ball(eye,0x30372e,[side<0?.008:-.006,-.003,-.033],[.011,.012,.005]);
+ const lid=m29Ball(eye,skin,[0,.022,-.016],[.048,.021,.022]);lid.rotation.z=side<0?-.13:.19;
+ m29Rod(eye,0x747c54,[-.04,-.024,-.014],[.038,-.023,-.014],.006);
+ const brow=m29Ball(eye,0x4c5138,[0,.050,-.002],[.050,.013,.025]);brow.rotation.z=side<0?-.17:.26;m29Batch(eye);}
+ // Sculpted nose bridge and asymmetrical tip, not a sphere placed on the face.
+ m29Loft(face,skin,[[.064,.014,.012,-.11],[.026,.018,.021,-.134],[-.026,.025,.036,-.161],[-.043,.032,.026,-.161],[-.055,.019,.012,-.139]],8);
+ for(const side of[-1,1])m29Ball(face,0x3e4632,[side*.019,-.046,-.175],[.009,.006,.006]);
+ const mouth=m29Ball(face,0x302b26,[.008,-.107,-.098],[.070,.025,.022]);mouth.rotation.z=.09;
+ m29Rod(face,0x72784e,[[-.055,-.086,-.111][0],-.086,-.111],[.065,-.076,-.109],.008);
+ m29Ball(face,skin,[.008,-.139,-.086],[.063,.017,.024]);
+ for(let k=0;k<5;k++){const tooth=m29Ball(face,0xc8bc94,[-.044+k*.024,-.093+(k%2)*.005,-.121],[.009,.012+(k%2)*.004,.006]);tooth.rotation.z=(k-2)*.09}
+ for(let k=0;k<7;k++){const x=(k-3)*.035;const lock=m29Ball(face,hair,[x,.144,.079],[.020,.071+(k%2)*.012,.025]);lock.rotation.z=(k-3)*-.13;}
+ for(const side of[-1,1]){const lock=m29Ball(face,hair,[side*.127,.083,-.024],[.018,.07,.025]);lock.rotation.z=side*.19}
+ m29Batch(face);d.tongue=null;
+ const helmetGroup=new THREE.Group();helmetGroup.name='helmet-shell';head.add(helmetGroup);d.helmetGroup=helmetGroup;d.helmetHome=new THREE.Vector3();
+ m29Ball(helmetGroup,0x34362b,[0,.177,.016],[.169,.101,.161]);
+ // Actual gaps between shell ribs expose the dark inner liner.
+ for(let band=0;band<5;band++){
+  const geo=new THREE.BufferGeometry(),pos=[],ix=[];for(let j=0;j<=10;j++)for(let k=0;k<=2;k++){const a=.08+(band+(k/2)*.78)*Math.PI/5,b=.10+j/10*Math.PI*.89;pos.push(.184*Math.cos(a)*Math.sin(b),.174+.123*Math.sin(a)*Math.sin(b),.016+.183*Math.cos(b));}
+  for(let j=0;j<10;j++)for(let k=0;k<2;k++){const n=j*3+k;ix.push(n,n+3,n+1,n+1,n+3,n+4)}geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();const shell=m29Part(helmetGroup,geo,helmet,[0,0,0]);shell.userData.m29Temporary=true;
+ }
+ for(const side of[-1,1]){m29Rod(helmetGroup,dark,[side*.15,.18,-.045],[side*.12,-.12,-.012],.008);m29Rod(helmetGroup,dark,[side*.15,.15,.09],[side*.12,-.12,-.012],.008)}
+ m29Rod(helmetGroup,dark,[-.12,-.12,-.012],[0,-.181,-.048],.009);m29Rod(helmetGroup,dark,[0,-.181,-.048],[.12,-.12,-.012],.009);m29Batch(helmetGroup).name='mandatory-bicycle-helmet';
+ d.limbs=[];for(const side of[-1,1])for(const leg of[false,true]){const pivot=new THREE.Group(),lower=new THREE.Group();pivot.position.set(side*(leg?sw*.57:sw*.87),leg?hip.y:shoulderY,leg?hip.z:-.02);visual.add(pivot);pivot.add(lower);const L1=leg?.42:.39,L2=leg?.43:.39;lower.position.y=-L1;const upperColor=leg?pants:cloth,rr=leg?.072:.059;
+ m29Loft(pivot,upperColor,[[0,rr*.65,rr*.7,0],[-.06,rr,rr*.88,0],[-L1*.53,rr*.9,rr*.8,-.014],[-L1+.025,rr*.65,rr*.62,0],[-L1,rr*.6,rr*.6,0]],8);m29Batch(pivot,[lower]);
+ const long=true,lowerColor=long?upperColor:skin;m29Loft(lower,lowerColor,[[0,rr*.64,rr*.64,0],[-L2*.23,rr*.78,rr*.75,.005],[-L2*.72,rr*.5,rr*.50,0],[-L2,rr*.42,rr*.42,0]],8);m29Ball(lower,lowerColor,[0,-.012,0],[rr*.58,rr*.62,rr*.58]);m29Batch(lower);
+ const contact=new THREE.Group();contact.position.y=-L2;lower.add(contact);if(leg){m29Ball(contact,id%3===1?0x874c3e:0x2c353e,[0,0,-.035],[.077,.052,.14]);m29Ball(contact,0x8f978b,[0,-.038,-.035],[.08,.018,.142]);for(const z of[-.06,-.02])m29Rod(contact,0xc8c6b1,[-.04,.047,z],[.04,.047,z],.007)}else{m29Ball(contact,skin,[0,0,.005],[.038,.023,.040]);for(let f=0;f<4;f++)m29Ball(contact,skin,[-.026+f*.017,-.015,-.024],[.008,.021,.019]);m29Ball(contact,skin,[-side*.035,-.007,-.009],[.013,.018,.022])}m29Batch(contact);
+ d.limbs.push({pivot,lower,leg,side,L1,L2,contact});}
+ d.m29={visual,hip,shape,shirtType,bikeType:M29_STAGE>=3?id%5:0,seat:new THREE.Vector3(0,1.20,.30),grips:[new THREE.Vector3(-.30,1.14,-.48),new THREE.Vector3(.30,1.14,-.48)],temp:Array.from({length:10},()=>new THREE.Vector3()),quats:Array.from({length:4},()=>new THREE.Quaternion()),inv:new THREE.Matrix4()};
+ if(M29_STAGE>=2)m29Bike(d);d.m212Prototype=true;m29Pose({g,enabled:true,knocked:false,stuckTime:0});
+}
+
+function makeCyclist(){const g=m29LegacyMakeCyclist();if(MobileM1.enabled){if(g.userData.id%5===0)m212Upgrade(g);else m29Upgrade(g)}return g}
 function m29Upgrade(g){const d=g.userData,id=d.id,a=d.appearance,variant=a.variant,skin=a.skin,cloth=a.cloth,dark=0x233334,hair=[0x30302a,0x68523e,0xa7a28b][a.hair],helmet=helmetColors[id%helmetColors.length];
  // Keep the legacy roots, scales and wheel centres, used by collision and flight code.
  m29Clear(d.rider);d.rider.scale.set(1,1,1);const visual=new THREE.Group();d.rider.add(visual);const shape=M29_STAGE>=3?id%6:1,body=[ [.20,.13,.49],[.24,.15,.49],[.29,.19,.47],[.26,.155,.53],[.28,.18,.43],[.21,.135,.57] ][shape],sw=body[0]*a.width,depth=body[1],shoulderY=body[2]*a.height,hip=new THREE.Vector3(0,.15,.30),shirtType=M29_STAGE>=3?Math.floor(id/3)%4:0,pants=0x303d49;
