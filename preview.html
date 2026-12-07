@@ -2990,6 +2990,95 @@ function weatherLightning(burst=false){const w=Weather,enhanced=level>=24&&w.val
 function stormTick(dt){const w=Weather,s=StormD23,eligible=level>=24&&w.value>=5.4;if(!paused&&V5.started&&V5.damage<100&&!levelDone){if(eligible&&w.clock>=s.nextPhase){s.target=s.target>.5?.15+weatherRandom()*.2:.7+weatherRandom()*.3;s.nextPhase=w.clock+18+weatherRandom()*24}if(!eligible){s.target=0;s.burstAt=Infinity}s.intensity=damp(s.intensity,s.target,.28,dt);if(w.clock>=s.burstAt){s.burstAt=Infinity;weatherLightning(true)}for(let i=s.queue.length-1;i>=0;i--){const t=s.queue[i];if(w.clock>=t.at){w.thunderGain=t.gain;w.lightningDistance=t.distance;weatherThunder();s.queue.splice(i,1)}}}}
 function stormVisuals(){const w=Weather,s=StormD23;if(level<24||w.value<5.4)return;const dark=1-s.intensity*.18;w.sky.material.uniforms.top.value.multiplyScalar(dark);w.sky.material.uniforms.bottom.value.multiplyScalar(1-s.intensity*.10);w.sky.material.uniforms.shade.value.multiplyScalar(dark);scene.fog.color.copy(w.sky.material.uniforms.bottom.value);w.rainMesh.material.opacity*=.85+s.intensity*.5;w.rainMesh.geometry.setDrawRange(0,Math.floor((V5.low?320:1000)*w.rain*(.72+.28*s.intensity))*2)}
 
+let m2126Entropy=126;
+function m2126Random(){m2126Entropy=(Math.imul(m2126Entropy,1664525)+1013904223)>>>0;return m2126Entropy/4294967296;}
+const m2126SavedRandom=Math.random;Math.random=m2126Random;
+// M2.12.6 shared material atlas. No geometry, simulation, or Math.random changes.
+let wearActive=null;
+const wearAtlas=document.createElement('canvas');wearAtlas.width=wearAtlas.height=1024;
+const wearPBR=document.createElement('canvas');wearPBR.width=wearPBR.height=1024;
+const wc=wearAtlas.getContext('2d'),wp=wearPBR.getContext('2d'),tiles=new Map();let wseed=51;
+function wr(){wseed=(Math.imul(wseed,1664525)+1013904223)>>>0;return wseed/4294967296}
+function blob(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();for(let i=0;i<15;i++){const a=i/15*Math.PI*2,r=.65+wr()*.45,xx=x+Math.cos(a)*rx*r,yy=y+Math.sin(a)*ry*r;i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.closePath();c.fill()}
+function wearTile(hex,role,variation=0){const key=role+'-'+variation;if(tiles.has(key))return tiles.get(key);const n=tiles.size;if(n>=64)throw Error('Wear atlas capacity exceeded');tiles.set(key,n);const x=n%8*128,y=Math.floor(n/8)*128;wc.save();wc.translate(x,y);wc.beginPath();wc.rect(0,0,128,128);wc.clip();wc.clearRect(0,0,128,128);wseed=51+n*137;const intensity=[.65,.85,1,1.15][variation];wc.globalAlpha=intensity;
+ const cloth=['cloth','pants','pack','shoe'].includes(role),skin=role==='skin'||role==='face',hard=role==='helmet'||role==='metal'||role==='frame';
+ if(role!=='clean'){
+  // Large patches remain legible at gameplay distance; fine weave is secondary.
+  for(let i=0;i<9;i++)blob(wc,wr()*128,wr()*128,10+wr()*25,5+wr()*17,skin?'rgba(42,56,28,.15)':'rgba(34,28,21,.24)');
+  const grad=wc.createLinearGradient(0,60,0,128);grad.addColorStop(0,'rgba(108,86,52,0)');grad.addColorStop(1,skin?'rgba(63,56,29,.12)':'rgba(148,119,76,.48)');wc.fillStyle=grad;wc.fillRect(0,0,128,128);
+  if(cloth){
+   wc.strokeStyle='rgba(225,219,179,.10)';wc.lineWidth=.6;for(let i=0;i<128;i+=3){wc.beginPath();wc.moveTo(i,0);wc.lineTo(i,128);wc.stroke();wc.beginPath();wc.moveTo(0,i);wc.lineTo(128,i);wc.stroke()}
+   for(const xx of[12,116]){wc.strokeStyle='rgba(18,23,21,.5)';wc.lineWidth=2;wc.beginPath();wc.moveTo(xx,0);wc.lineTo(xx,128);wc.stroke();wc.strokeStyle='rgba(219,201,156,.65)';wc.lineWidth=1;wc.setLineDash([2,4]);wc.beginPath();wc.moveTo(xx+2,0);wc.lineTo(xx+2,128);wc.stroke();wc.setLineDash([])}
+   if(role==='cloth'||role==='pants'){
+    const xx=35+wr()*58,yy=35+wr()*52;
+    blob(wc,xx,yy,14,9,'#171c19');blob(wc,xx,yy,10,5,'#73805b');
+    wc.strokeStyle='#b0a78b';wc.lineWidth=.8;for(let i=0;i<11;i++){const a=wr()*Math.PI*2;wc.beginPath();wc.moveTo(xx+Math.cos(a)*12,yy+Math.sin(a)*7);wc.lineTo(xx+Math.cos(a)*17,yy+Math.sin(a)*12);wc.stroke()}
+   }
+  }
+  if(role==='cloth'||role==='pack'||role==='helmet'||role==='face'){
+   const xx=role==='face'?77:24+wr()*70,yy=role==='face'?92:20+wr()*60;
+   blob(wc,xx,yy,role==='face'?7:18,role==='face'?13:14,'rgba(77,20,22,.86)');blob(wc,xx-3,yy+2,role==='face'?3:9,role==='face'?5:8,'rgba(45,24,21,.35)');
+   for(let i=0;i<7;i++)blob(wc,xx+(wr()-.5)*43,yy+(wr()-.5)*35,1+wr()*3,1+wr()*4,'rgba(83,25,24,.75)');
+  }
+  if(role==='face'){
+   for(const xx of[40,88]){const g=wc.createRadialGradient(xx,55,2,xx,55,19);g.addColorStop(0,'rgba(30,40,30,.6)');g.addColorStop(1,'rgba(30,40,30,0)');wc.fillStyle=g;wc.fillRect(xx-20,35,40,40)}
+  }
+  if(hard){for(let i=0;i<10;i++){let xx=wr()*128,yy=wr()*128;wc.strokeStyle='rgba(24,30,29,.8)';wc.lineWidth=2;wc.beginPath();wc.moveTo(xx,yy);wc.lineTo(xx+4+wr()*18,yy-3-wr()*9);wc.stroke();wc.strokeStyle='rgba(195,193,166,.8)';wc.lineWidth=.8;wc.stroke()}}
+  if(role==='metal'||role==='frame'){for(let i=0;i<6;i++)blob(wc,wr()*128,wr()*128,5+wr()*8,3+wr()*5,'rgba(117,56,27,.75)')}
+  if(role==='teeth'){wc.fillStyle='rgba(136,91,36,.42)';wc.fillRect(0,0,128,128)}
+ }
+ wc.restore();const rough=cloth?240:skin?217:role==='helmet'?177:role==='metal'?172:role==='frame'?188:200;wp.fillStyle=`rgb(255,${rough},${role==='metal'?145:role==='frame'?40:0})`;wp.fillRect(x,y,128,128);return n;
+}
+for(const role of ['cloth','pants','pack','shoe','skin','face','helmet','metal','frame','teeth','clean','rubber'])for(let v=0;v<4;v++)wearTile(0,role,v);
+const wearMap=new THREE.CanvasTexture(wearAtlas);wearMap.colorSpace=THREE.SRGBColorSpace;
+const wearRM=new THREE.CanvasTexture(wearPBR);wearMap.anisotropy=4;wearRM.anisotropy=4;
+const wearMaterial=new THREE.MeshStandardMaterial({vertexColors:true,map:wearMap,roughnessMap:wearRM,metalnessMap:wearRM,roughness:1,metalness:1});
+
+wearMaterial.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','').replace('#include <color_fragment>',`#include <color_fragment>
+ #ifdef USE_MAP
+ vec4 wearSample=texture2D(map,vMapUv);
+ diffuseColor.rgb=mix(diffuseColor.rgb,wearSample.rgb,wearSample.a);
+ #endif`);
+};
+wearMaterial.customProgramCacheKey=()=> 'pedalgeddon-m2126-wear-v1';
+function m2126Role(hex,d,head,helm,front){
+ if(hex===d.appearance.skin)return head&&front?'face':'skin';
+ if(hex===d.appearance.cloth)return 'cloth';
+ if(hex===0x303d49)return 'pants';
+ if(helm&&hex===helmetColors[d.id%helmetColors.length])return 'helmet';
+ if(hex===0xded3a6)return 'teeth';
+ if(head)return 'clean';
+ if([0x20282c,0x202428,0x171c20].includes(hex))return 'rubber';
+ if([0x2c353e,0x874c3e,0x8f978b].includes(hex))return 'shoe';
+ if([0x9ba8a6,0xa4ada5,0x8e927e,0x747d70,0x67716a].includes(hex))return 'metal';
+ if([0xb56440,0x497b9a,0x997b36,0x468b78,0x715388].includes(hex))return 'frame';
+ return 'pack';
+}
+function m2126Apply(g){
+ const d=g.userData;if(!d.appearance||d.m2126)return g;d.m2126=true;let serial=0;const color=new THREE.Color();
+ g.traverse(o=>{
+  if(!o.isMesh||Array.isArray(o.material)||!o.geometry.attributes.position)return;
+  const geo=o.geometry.clone(),p=geo.attributes.position,n=geo.attributes.normal;geo.computeBoundingBox();
+  const b=geo.boundingBox,sz=b.getSize(new THREE.Vector3()),mins=[b.min.x,b.min.y,b.min.z],sizes=[sz.x,sz.y,sz.z],uv=new Float32Array(p.count*2);
+  const old=o.material;let colours=geo.attributes.color;if(!colours||!old.vertexColors){const a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){a[i*3]=old.color.r;a[i*3+1]=old.color.g;a[i*3+2]=old.color.b}colours=new THREE.Float32BufferAttribute(a,3);geo.setAttribute('color',colours);}
+  let parent=o,head=false,helm=false;while(parent){if(parent===d.head)head=true;if(parent===d.helmetGroup||parent.name==='helmet-shell'||parent.name==='mandatory-bicycle-helmet')helm=true;parent=parent.parent}
+  const vary=(d.id*13+serial++*7)%4;
+  for(let i=0;i<p.count;i++){
+   color.fromBufferAttribute(colours,i);const hex=color.getHex();const nx=n?n.getX(i):0,ny=n?n.getY(i):0,nz=n?n.getZ(i):1;
+   const a=[Math.abs(nx),Math.abs(ny),Math.abs(nz)],axis=a.indexOf(Math.max(...a)),axes=axis===0?[2,1]:axis===1?[0,2]:[0,1],pos=[p.getX(i),p.getY(i),p.getZ(i)];
+   const role=m2126Role(hex,d,head,helm,nz<0);const tile=tiles.get(role+'-'+((vary+(nz>0?1:0))%4));
+   let u=(pos[axes[0]]-mins[axes[0]])/(sizes[axes[0]]||1),v=(pos[axes[1]]-mins[axes[1]])/(sizes[axes[1]]||1);
+   if(d.id%2)u=1-u;
+   uv[i*2]=(tile%8*128+4+u*120)/1024;uv[i*2+1]=1-(Math.floor(tile/8)*128+4+(1-v)*120)/1024;
+  }
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));o.geometry=geo;o.material=wearMaterial;
+ });return g;
+}
+Math.random=m2126SavedRandom;
+const m2126MakeCyclist=makeCyclist;
+makeCyclist=function(){const g=m2126MakeCyclist(),saved=Math.random;try{Math.random=m2126Random;return m2126Apply(g)}finally{Math.random=saved}};
+
 let car=makeCar(specs[0]);scene.add(car);let cyclists=[],oncomingCyclists=[],coinObjs=[],hazards=[],traffic=[],blockedBy=null,unlocked=new Set([0]),active=0,coins=0,score=0,speed=0,paused=false,garage=false,elapsed=0,last=performance.now(),level=1,levelDistance=0,missed=0,levelLength=1200,levelDone=false;const keys={};
 function d2baseTrack(distance,levelNo=level){if(levelNo<2||distance<=45)return 0;const along=distance-45,fadeProgress=Math.min(1,along/60),fade=fadeProgress*fadeProgress*(3-2*fadeProgress),amplitude=levelNo>=6?Math.min(5.4,4.8+(levelNo-6)*.2):2.25+(levelNo-2)*.33,wavelength=levelNo>=6?270:420-(levelNo-2)*18;return amplitude*Math.sin(along*Math.PI*2/wavelength)*fade}
 function trackAngleAt(distance,levelNo=level){return -Math.atan((trackCenterAt(distance+2,levelNo)-trackCenterAt(distance-2,levelNo))/4)}
