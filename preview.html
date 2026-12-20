@@ -435,7 +435,7 @@ function pick214(id,i){
  renderGarage()
 }
 function m210Apply(){const i=Mobile22.selected,item=m210Choice(C1.candidate,i);if(i!==active||!unlocked.has(i)||!item)return false;let ok;if(item.id==='default'||item.value==='none'){C1.cars[i].look[item.type]=m210Value(item,i);C1.candidate=null;replacePlayerCar();hud();saveProgress(true);ok=true}else ok=applyCosmetic(item.id);renderGarage();return ok}
-function m210Actions(i,chosen){const s=specs[i],owned=unlocked.has(i),inUse=i===active,damage=inUse?V5.damage:C1.cars[i].damage,cost=Math.ceil(damage),condition=`<div class="m210Condition"><b>ZUSTAND</b><strong>${Math.round(100-damage)}<small> %</small></strong><progress max="100" value="${100-damage}"></progress></div>`;
+function m210Actions(i,chosen){const s=specs[i],owned=unlocked.has(i),inUse=i===active,damage=inUse?V5.damage:C1.cars[i].damage,cost=Math.ceil(damage),condition=`<div class="m210Condition"><b>ZUSTAND</b><strong>${remaining216(damage)}<small> %</small></strong><progress max="100" value="${100-damage}"></progress></div>`;
  if(C1.confirmation&&inUse)return condition+`<div class="m210Context"><b>REPARATUR</b><p>${cost} Coins für 100 % Zustand</p></div><div class="m210Buttons"><button id="m22RepairConfirm" class="m210Primary">BESTÄTIGEN</button><button id="m22RepairCancel">ABBRECHEN</button></div>`;
  if(chosen){const free=m210Free(chosen,i),bought=m210Own(chosen,i),applied=m210Applied(chosen,i),missing=bought?0:Math.max(0,chosen.cost-coins);return `<div class="m210Context"><small>DESIGN-VORSCHAU</small><b>${chosen.name}</b><p>${applied?'VERWENDET':free?'GRATIS · FÜR DIESES FAHRZEUG':bought?'GEKAUFT':chosen.cost+' COINS'}</p>${missing?`<small>${missing} Coins fehlen</small>`:''}${!inUse?'<small>Zuerst Fahrzeug verwenden.</small>':''}</div><div class="m210Buttons">${!inUse?`<button id="m22Use" class="m210Primary" ${!owned&&coins<s.cost?'disabled':''}>${owned?'FAHRZEUG VERWENDEN':'FAHRZEUG KAUFEN'}${owned?'':`<small>${s.cost} Coins</small>`}</button>`:`<button id="m22Apply" class="m210Primary" ${applied||missing?'disabled':''}>${applied?'✓ VERWENDET':bought?'VERWENDEN':'KAUFEN & VERWENDEN'}</button>`}<button id="m210Cancel">VORSCHAU BEENDEN</button></div>`}
  if(!owned)return `<div class="m210Context"><small>FAHRZEUG GESPERRT</small><b>${s.cost.toLocaleString('de-CH')} COINS</b><p>${coins<s.cost?(s.cost-coins)+' Coins fehlen':'Bereit für deine Garage'}</p></div><div class="m210Buttons"><button id="m22Use" class="m210Primary" ${coins<s.cost?'disabled':''}>KAUFEN & VERWENDEN</button></div>`;
@@ -719,7 +719,7 @@ const vehicleTypes=[{name:'City Mini',w:1.5,l:2.55,h:.95},{name:'Cabrio',w:1.85,
 const ai214={front:mat(0xf3deb0),tail:mat(0xa43631),stop:mat(0xff4133)};
 ai214.front.emissive.setHex(0xffefd7);ai214.tail.emissive.setHex(0xf71614);ai214.stop.emissive.setHex(0xff382b);ai214.stop.emissiveIntensity=3;
 function lights214(){
- const dim=level===39||level===40||V5.night||Weather.value>=3.45||Weather.rain>=.42||sun.intensity-Weather.flash*.75<.80||scene.fog.far<(V5.low?158:213);
+ const dim=level===39||level===40||V5.night||Weather.value>=1.8||Weather.rain>0||sun.intensity-Weather.flash*.75<.80||scene.fog.far<(V5.low?158:213);
  headlight.intensity=dim?(V5.night?65:48):0;
  const [front,rear]=car.userData.lights214,braking=keys.arrowdown||keys.s||keys[' '];
  front.emissiveIntensity=dim?1.45:0;
@@ -1151,8 +1151,15 @@ const stages216=[
  [235,8,5,1.18,'mfmmttmf'],[265,10,7,1.28,'tmmmfmmt'],[220,8,6,1.14,'fmmvmtmf'],
  [305,11,0,.93,'cvfmthcc'],[280,10,5,1.05,'fhmccmvt'],[315,12,0,1.15,'ccfmvmtc']
 ];
+// Keep route, elevation and skyline profiles. Mix the roadside independently in endless.
 function stage216(n=level){return n>=26?stages216[(n-26)%25]:null}
-function region216(s){const a=stage216();return a?a[4][clamp(Math.floor(s*8/levelLength),0,7)]:''}
+const touring216=['hfmmtvhf','cvtfmmfh','tfmvchfm','ffthvmmf','mftcvhmf','vhmfthfc','cchfmmtv','htmffvmh','mvfthcmf','fcvtmmfh','tmfvhhfm','vfmtfhvc','mhmftvfc'];
+function landscape216(){return level<51?stage216()[4]:touring216[(level-51)%13]}
+function region216(s){const a=stage216();if(!a)return '';
+ const step=levelLength/8;
+ // Mix adjacent vegetation over a stable transition zone per roadside cell.
+ const edge=(d362Hash(Math.floor(s/24),level+93)-.5)*Math.min(168,step*.42);
+ return landscape216()[clamp(Math.floor((s+edge)/step),0,7)]}
 function hill216(s,n){
  const a=stage216(n);if(!a||routeEnabled(n))return 0;
  const t=clamp(s/110,0,1),w=2*Math.PI*s/(420+n%6*41);
@@ -1174,7 +1181,7 @@ function d34Plan(){
 }
 function d34At(station){
  if(level>=26){
-  const step=levelLength/8,k=clamp(Math.floor(station/step),0,7),r=stage216()[4],kind=r[k];
+  const step=levelLength/8,k=clamp(Math.floor(station/step),0,7),r=landscape216(),kind=r[k];
   let gap=Infinity;
   for(let i=0;i<8;i++)if(r[i]==='c')gap=Math.min(gap,Math.max(i*step-station,station-(i+1)*step,0));
   for(const j of RouteD2.junctions)gap=Math.min(gap,Math.max(j.start-135-station,station-j.start-j.length-135,0));
@@ -1516,7 +1523,7 @@ function prepare215(s){
  s.street215={glow,colors,sideOf,weight,lens,light,sideLens,off:lens.material};
 }
 function street215(){
- const origin=d34Plan().origin,night=V5.night,w=Weather,ambient=level===40?1:level===39?.7:level===38?.28:night?1:clamp((w.value-2.35)/3.2,0,1),t=w.clock;
+ const origin=d34Plan().origin,night=V5.night,w=Weather,ambient=level===40?1:level===39?.7:level===38?.28:night?1:Math.max(.49*clamp((w.value-1.6)/1.1,0,1),clamp((w.value-2.35)/3.2,0,1)),t=w.clock;
  for(const s of scenery){
   const b=s.street215;if(!b)continue;
   const cell=Math.round((s.station+origin)/24);
@@ -1793,7 +1800,7 @@ function v05_moveTraffic(t,dt,travel){if(!t.g.visible)return;t.cooldown=Math.max
  if(t.z>18){t.z=-240-traffic.indexOf(t)*65;t.laneX=t.dir==='opposing'?-4.5:(traffic.indexOf(t)%2?1.7:4.5);t.targetLane=t.laneX;t.v=t.baseV}
 }
 const hudNodes={};function v05_hud(){if(!hudNodes.score){for(const id of ['score','coins','speed','level','distance','misses','energyFill','energyValue','conditionMeter','conditionValue','progressFill'])hudNodes[id]=document.getElementById(id)}hudNodes.score.textContent=score;hudNodes.coins.textContent=coins;const digits215=String(score).length+','+String(coins).length+','+String(levelDistance|0).length;
- if(hudNodes.pgDigits!==digits215){hudNodes.pgDigits=digits215;fit215(false)}hudNodes.speed.textContent=Math.round(speed*4.1);hudNodes.level.textContent=level;hudNodes.distance.textContent=Math.min(levelLength,Math.floor(levelDistance));hudNodes.misses.textContent=missed;if(hudNodes.energyFill){hudNodes.energyFill.style.height=V5.energy+'%';hudNodes.energyValue.textContent=Math.round(V5.energy)+'%';hudNodes.conditionMeter.value=100-V5.damage;hudNodes.conditionValue.textContent=Math.round(100-V5.damage)+' %';hudNodes.progressFill.style.width=clamp(levelDistance/levelLength*100,0,100)+'%'}}
+ if(hudNodes.pgDigits!==digits215){hudNodes.pgDigits=digits215;fit215(false)}hudNodes.speed.textContent=Math.round(speed*4.1);hudNodes.level.textContent=level;hudNodes.distance.textContent=Math.min(levelLength,Math.floor(levelDistance));hudNodes.misses.textContent=missed;if(hudNodes.energyFill){hudNodes.energyFill.style.height=V5.energy+'%';hudNodes.energyValue.textContent=Math.round(V5.energy)+'%';hudNodes.conditionMeter.value=100-V5.damage;hudNodes.conditionValue.textContent=remaining216(V5.damage)+' %';hudNodes.progressFill.style.width=clamp(levelDistance/levelLength*100,0,100)+'%'}}
 // D3.5.1: follow in vehicle-relative coordinates. Absolute road displacement
 // must be applied in full to BOTH the camera and its look target.
 const FollowD351={lane:0,yaw:0};
@@ -2297,10 +2304,24 @@ function decal216(parent,geometry,item,cols,rows,limit){
  const mat=new THREE.MeshBasicMaterial({map:badge216(item),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,side:THREE.DoubleSide,alphaTest:.32,toneMapped:false});
  const decal=new THREE.Mesh(geo,mat);decal.name='rear-decal';decal.userData.c1OwnedMaterial=true;parent.add(decal);
 }
-function neon216(g,geo,item,desktop=false){
+// Coordinates on the existing rear panel, left to centre. Mirror around the vehicle axis.
+const signatures216=[
+ [[.78,.44],[.67,.37],[0,.37]], [[.84,.53],[.64,.53],[.47,.36],[0,.36]],
+ [[.83,.49],[.42,.37],[0,.31]],null,[[.74,.47],[.74,.32],[.55,.32],[.48,.37],[0,.37]],
+ [[.76,.49],[.56,.49],[.48,.40],[.18,.40],[.12,.47],[0,.47]],
+ [[.82,.52],[.68,.42],[.31,.42],[.21,.34],[0,.26]]
+];
+function neon216(g,geo,item,desktop=false,index=3){
  if(!item)return;
  const m=new THREE.MeshStandardMaterial({color:item.color,emissive:item.color,emissiveIntensity:.75,roughness:.36,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
- if(!desktop){
+ if(index!==3){
+  const c=document.createElement('canvas');c.width=512;c.height=192;
+  const ctx=c.getContext('2d'),half=signatures216[index],line=half.concat(half.slice(0,-1).reverse().map(([x,y])=>[-x,y]));
+  ctx.strokeStyle='#fff';ctx.lineWidth=desktop?30:10;ctx.lineJoin='round';ctx.beginPath();
+  line.forEach(([x,y],j)=>ctx[j?'lineTo':'moveTo'](256*(1-x),192*(1-y)));ctx.stroke();
+  const tex=new THREE.CanvasTexture(c);m.map=tex;m.alphaTest=.32;m.addEventListener('dispose',()=>tex.dispose());
+  if(!desktop){const uv=geo.attributes.uv;for(let j=0;j<uv.count;j++)uv.setXY(j,j%21/20,Math.floor(j/21)/12)}
+ }else if(!desktop){
   const c=document.createElement('canvas');c.width=512;c.height=192;
   const ctx=c.getContext('2d');ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.lineJoin='round';ctx.beginPath();
   ctx.moveTo(74,67);ctx.lineTo(120,67);ctx.lineTo(142,78);ctx.lineTo(370,78);ctx.lineTo(392,67);ctx.lineTo(438,67);ctx.stroke();
@@ -2335,10 +2356,11 @@ function c12base_makeCar(s,override=null){const g=c1base_makeCar(s),index=Math.m
 }
 function disposeCar(g){if(g.userData.m23Texture)g.userData.m23Texture.dispose();const mats=new Set();g.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.userData.c1OwnedMaterial)mats.add(o.material)}});mats.forEach(m=>m.dispose())}
 function replacePlayerCar(){const p=car.position.clone(),r=car.rotation.clone(),old=car;car=makeCar(specs[active]);car.position.copy(p);car.rotation.copy(r);scene.remove(old);scene.add(car);disposeCar(old)}
+function remaining216(damage){return damage>=100?0:Math.max(1,Math.round(100-damage))}
 function conditionDamage(amount){if(amount<=0||V5.damage>=100)return;V5.damage=clamp(V5.damage+amount*(specs[active].robust??1),0,100);C1.cars[active].damage=V5.damage;updateDisabled();hud();saveProgress(true)}
 function damageCar(power){const before=V5.damage;c1base_damageCar(power);if(V5.damage!==before){C1.cars[active].damage=V5.damage;updateDisabled();saveProgress(true)}}
 function d1base_updateDisabled(){if(V5.damage>=100){speed=0;Balance.acceleration=0;V5.energy=0}const el=document.querySelector('#disabledCar');if(el)el.hidden=!(V5.started&&V5.damage>=100&&!garage)}
-function updateC1Visuals(){if(car.userData.scratches)car.userData.scratches.visible=V5.damage>45;for(const m of car.userData.paint||[])if(car.userData.glow&&!car.userData.blackPaint&&!car.userData.c2Model)m.emissiveIntensity=V5.night?.48:.16;if(car.userData.neon216)car.userData.neon216.emissiveIntensity=V5.night||level>=37&&level<=40||Weather.value>3?.94:.18;if(car.userData.glowMaterial)car.userData.glowMaterial.emissiveIntensity=V5.night?2.1:.7;updateDisabled()}
+function updateC1Visuals(){if(car.userData.scratches)car.userData.scratches.visible=V5.damage>45;for(const m of car.userData.paint||[])if(car.userData.glow&&!car.userData.blackPaint&&!car.userData.c2Model)m.emissiveIntensity=V5.night?.48:.16;if(car.userData.neon216)car.userData.neon216.emissiveIntensity=V5.night||level>=37&&level<=40||Weather.value>3?.94:active!==3&&Weather.value>=1.8?.64:.18;if(car.userData.glowMaterial)car.userData.glowMaterial.emissiveIntensity=V5.night?2.1:.7;updateDisabled()}
 function hud(){c1base_hud();updateDisabled()}
 function c11base_restoreRider(c){c1base_restoreRider(c);c.rearCrash=null;c.trappedHole=null}
 function c11base_rearContact(c,dt){if(c.knocked||c.dir!=='same')return false;const relative=c.v-speed*1.6;if(relative<=.1||Math.abs(c.g.position.x-car.position.x)>.98)return false;const rear=3+(car.children[0].userData.length||3.4)/2+.72;
@@ -2362,7 +2384,7 @@ function d1base_closeGarage(){C1.candidate=null;C1.confirmation=false;c1base_clo
 function m210LegacyPreview(look,index=active){if(!C1.preview){const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(m1Dpr(1.5));r.setSize(360,240);const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1.5,.1,50);cam.position.set(4.4,3.4,-5.7);cam.lookAt(0,.6,0);s.add(new THREE.HemisphereLight(0xdff6ff,0x343b30,2));const light=new THREE.DirectionalLight(0xffffff,2.4);light.position.set(2,5,-4);s.add(light);C1.preview={r,s,cam,model:null};}const p=C1.preview,key=C1.tab+index+JSON.stringify(look)+C1.cars[index].damage;if(key!==C1.previewKey){if(p.model){p.s.remove(p.model);disposeCar(p.model)}p.model=makeCar(specs[index],look);p.model.position.set(0,0,0);const bounds=new THREE.Box3().setFromObject(p.model),extent=bounds.getSize(new THREE.Vector3()),fit=Math.max(1,extent.y/1.6,extent.z/4.3);p.cam.position.set(...(C1.tab==='sticker'||C1.tab==='glow'&&index===3?[2*fit,3.1*fit,6.6*fit]:[4.4*fit,3.4*fit,-5.7*fit]));p.cam.lookAt(0,extent.y*.42,0);p.s.add(p.model);C1.previewKey=key}document.querySelector('#customPreview').appendChild(p.r.domElement);p.r.render(p.s,p.cam)}
 function previewCar(look,index=active){return MobileM1.enabled?m210Preview(look,index):m210LegacyPreview(look,index)}
 function renderGarage(){if(MobileM1.enabled&&Mobile22.ready)return m22Garage();const state=C1.cars[active],cost=repairCost(),chosen=lookItem(C1.candidate),look={...state.look};if(chosen)look[chosen.type]=chosen.id;const tabs=[['color','A · Basic Colors'],['pattern','B · Patterns & Designs'],['glow','C · Neon Accents'],['sticker','D · Stickers']];
- const list=document.querySelector('#carlist');list.innerHTML=`<div class="c1wallet"><b>CUSTOM GARAGE</b><span>${coins.toLocaleString('de-CH')} COINS</span></div><div class="c1cars">${specs.map((s,i)=>`<button data-car="${i}" class="${i===active?'selected':''}" ${!unlocked.has(i)&&coins<s.cost?'disabled':''}><strong>${s.name}</strong><small>${Math.round(s.max*4.1)} km/h · ${unlocked.has(i)?Math.round(100-C1.cars[i].damage)+' % Zustand':s.cost+' Coins'}</small></button>`).join('')}</div><div class="c1columns"><section><div id="customPreview"></div><p class="c1previewLabel">${chosen&&!C1.owned.has(chosen.id)?'VORSCHAU · NOCH NICHT GEKAUFT':'DEIN FAHRZEUG'} · ${chosen?.name||'Aktuelle Kombination'}</p><p class="c1stats">${specs[active].name} · ${Math.round(specs[active].max*4.1)} km/h<br>Beschleunigung ${specs[active].driveAccel??(4+active*.25)} · Lenkung ${Math.round((specs[active].handling??1)*100)} % · Schaden ${Math.round((specs[active].robust??1)*100)} %</p><div class="c1condition"><b>Zustand ${Math.round(100-V5.damage)} %</b><progress max="100" value="${100-V5.damage}"></progress><p>Vollreparatur: 1 Coin je Schadensprozent, aufgerundet.</p>${V5.damage===0?'<span>Alles in Ordnung.</span>':`<button id="repairRequest" ${coins<cost?'disabled':''}>Für ${cost} Coins reparieren</button>${V5.damage>75&&coins<cost?'<button id="emergencyRepair">Kostenlose Pannenhilfe → 25 % Zustand</button>':''}`}${C1.confirmation?`<div class="c1confirm">${cost} Coins bezahlen und vollständig reparieren?<button id="repairConfirm">Reparatur bestätigen</button><button id="repairCancel">Abbrechen</button></div>`:''}</div></section><section><nav class="c1tabs">${tabs.map(([t,n])=>`<button data-tab="${t}" class="${C1.tab===t?'selected':''}">${n}</button>`).join('')}</nav><p>Einmal kaufen. Für alle Autos freigeschaltet. Kombination pro Auto gespeichert.</p><div class="c1items" data-category="${C1.tab}">${m210Choices(C1.tab,look,active)}</div><div class="c1purchase">${chosen?`<b>${chosen.name}</b><button id="buyCosmetic" ${!C1.owned.has(chosen.id)&&coins<chosen.cost?'disabled':''}>${C1.owned.has(chosen.id)?'Kostenlos anwenden':'Kaufen & anwenden · '+chosen.cost+' Coins'}</button>${!C1.owned.has(chosen.id)&&coins<chosen.cost?'<small>Noch '+(chosen.cost-coins)+' Coins nötig.</small>':''}`:'<span>Design auswählen und am Auto ansehen.</span>'}</div><p class="c1note">Neon Accents · Vorschau am Apocalypse GT. Alle bisherigen Farben bleiben erhalten.</p></section></div>`;
+ const list=document.querySelector('#carlist');list.innerHTML=`<div class="c1wallet"><b>CUSTOM GARAGE</b><span>${coins.toLocaleString('de-CH')} COINS</span></div><div class="c1cars">${specs.map((s,i)=>`<button data-car="${i}" class="${i===active?'selected':''}" ${!unlocked.has(i)&&coins<s.cost?'disabled':''}><strong>${s.name}</strong><small>${Math.round(s.max*4.1)} km/h · ${unlocked.has(i)?remaining216(C1.cars[i].damage)+' % Zustand':s.cost+' Coins'}</small></button>`).join('')}</div><div class="c1columns"><section><div id="customPreview"></div><p class="c1previewLabel">${chosen&&!C1.owned.has(chosen.id)?'VORSCHAU · NOCH NICHT GEKAUFT':'DEIN FAHRZEUG'} · ${chosen?.name||'Aktuelle Kombination'}</p><p class="c1stats">${specs[active].name} · ${Math.round(specs[active].max*4.1)} km/h<br>Beschleunigung ${specs[active].driveAccel??(4+active*.25)} · Lenkung ${Math.round((specs[active].handling??1)*100)} % · Schaden ${Math.round((specs[active].robust??1)*100)} %</p><div class="c1condition"><b>Zustand ${remaining216(V5.damage)} %</b><progress max="100" value="${100-V5.damage}"></progress><p>Vollreparatur: 1 Coin je Schadensprozent, aufgerundet.</p>${V5.damage===0?'<span>Alles in Ordnung.</span>':`<button id="repairRequest" ${coins<cost?'disabled':''}>Für ${cost} Coins reparieren</button>${V5.damage>75&&coins<cost?'<button id="emergencyRepair">Kostenlose Pannenhilfe → 25 % Zustand</button>':''}`}${C1.confirmation?`<div class="c1confirm">${cost} Coins bezahlen und vollständig reparieren?<button id="repairConfirm">Reparatur bestätigen</button><button id="repairCancel">Abbrechen</button></div>`:''}</div></section><section><nav class="c1tabs">${tabs.map(([t,n])=>`<button data-tab="${t}" class="${C1.tab===t?'selected':''}">${n}</button>`).join('')}</nav><p>Einmal kaufen. Für alle Autos freigeschaltet. Kombination pro Auto gespeichert.</p><div class="c1items" data-category="${C1.tab}">${m210Choices(C1.tab,look,active)}</div><div class="c1purchase">${chosen?`<b>${chosen.name}</b><button id="buyCosmetic" ${!C1.owned.has(chosen.id)&&coins<chosen.cost?'disabled':''}>${C1.owned.has(chosen.id)?'Kostenlos anwenden':'Kaufen & anwenden · '+chosen.cost+' Coins'}</button>${!C1.owned.has(chosen.id)&&coins<chosen.cost?'<small>Noch '+(chosen.cost-coins)+' Coins nötig.</small>':''}`:'<span>Design auswählen und am Auto ansehen.</span>'}</div><p class="c1note">Neon Accents · Vorschau am Apocalypse GT. Alle bisherigen Farben bleiben erhalten.</p></section></div>`;
  list.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{selectVehicle(+b.dataset.car);renderGarage()});list.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{C1.tab=b.dataset.tab;C1.candidate=null;renderGarage()});list.querySelectorAll('[data-m22-item]').forEach(b=>b.onclick=()=>{if(b.dataset.m22Item==='default'){state.look.color='default';C1.candidate=null;replacePlayerCar();saveProgress(true);renderGarage()}else pick214(b.dataset.m22Item,active)});const bind=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
  bind('defaultCosmetic',()=>{state.look[C1.tab]=C1.tab==='color'?'default':'none';C1.candidate=null;replacePlayerCar();saveProgress(true);renderGarage()});bind('buyCosmetic',()=>{applyCosmetic(C1.candidate);renderGarage()});bind('repairRequest',()=>{C1.confirmation=true;renderGarage()});bind('repairCancel',()=>{C1.confirmation=false;renderGarage()});bind('repairConfirm',()=>{repairVehicle();renderGarage()});bind('emergencyRepair',()=>{repairVehicle(true);renderGarage()});previewCar(look);saveProgress(true);
 }
@@ -2792,7 +2814,7 @@ function m211Car(s,override,d){
  }
  const tail216=surface('rear-volume',20,12,(u,v)=>{const t=2*u-1;return[t*sideWidth(hi,v),arch(zz(hi,t,v))+(top(hi,t)-arch(zz(hi,t,v)))*v,zz(hi,t,v)-d.recess*(1-t*t)*Math.sin(Math.PI*v)*bell(v,.67,.2)]},paint);
  const finish216=override||C1.cars[i].look;
- if(i===3&&lookItem(finish216.glow))neon216(g,tail216.geometry.clone(),lookItem(finish216.glow));
+ if(lookItem(finish216.glow))neon216(g,tail216.geometry.clone(),lookItem(finish216.glow),false,i);
  // M2.11: openings are removed from the painted nose; recessed walls occupy real depth.
  const lamps=[[1,6,8,10,'lamp'],[18,23,8,10,'lamp']];
  const holes=i>=4?[[5,19,3,10,'grille'],[1,4,7,10,'lamp'],[20,23,7,10,'lamp']]:i===0?[[6,18,8,10,'grille'],[7,17,3,6,'duct'],[1,5,3,5,'fog'],[19,23,3,5,'fog'],[1,5,8,10,'lamp'],[19,23,8,10,'lamp']]:i===3?[[1,10,2,6,'duct'],[14,23,2,6,'duct'],[11,13,3,5,'grille'],...lamps]:i===2?[[5,19,3,6,'grille'],[1,4,4,6,'duct'],[20,23,4,6,'duct'],...lamps]:[[7,17,3,7,'grille'],[1,5,3,7,'duct'],[19,23,3,7,'duct'],...lamps];
@@ -2977,12 +2999,16 @@ function m23DesktopMakeCar(s,override=null){
  if(i===6){for(const z of [-q.ax,q.ax]){cube2(q.w+.25,.13,.16,alloy,0,q.r,z,'axle');for(const x of [-.63,.63]){const spring=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.6,10),alloy);spring.position.set(x,.87,z);model.add(spring);spring.userData.c1OwnedMaterial=true}}cube2(q.w*.7,.10,.22,trim,0,q.roof+.05,.28,'roof-intake');}
  // Later painted attachments receive overlays as well.
  if(pattern){const pm=model.children.find(o=>o.name==='paint-pattern').material;for(const p of painted.filter(p=>!model.children.some(o=>o.userData.paintSurface===p.name))){const o=new THREE.Mesh(p.geometry.clone(),pm);o.position.copy(p.position);o.rotation.copy(p.rotation);o.name='paint-pattern';o.userData.paintSurface=p.name;o.userData.c1OwnedMaterial=true;model.add(o)}}
- if(glow&&i!==3){const gm=lamp(glow.color);gm.emissiveIntensity=V5.night?2.1:.7;for(const x of [-half*.98,half*.98])cube2(.025,.035,q.l*.63,gm,x,q.b+.05,0,'body-glow');g.userData.glowMaterial=gm;}
+
  const scratches=new THREE.Group();model.add(scratches);
  if(lookItem(look.sticker)){
  const glass216=new THREE.PlaneGeometry(1,1,2,1),a=glass216.attributes.position;
  for(let j=0;j<6;j++)a.setXYZ(j,(j%3-1)*cw*.69,j<3?q.roof-.05:q.h+.16,j<3?tb:back);
  decal216(model,glass216,lookItem(look.sticker),3,2,cw*1.27);glass216.dispose()
+ }
+ if(glow&&i!==3){
+  const h=q.h-q.b-.05;
+  neon216(g,new THREE.PlaneGeometry(q.w*.64,.15).translate(0,q.b+.091,q.l/2+.006),glow,true,i)
  }
  if(i===3&&glow)neon216(g,new THREE.PlaneGeometry(q.w*.58,.039).translate(0,q.h-.38,q.l/2+.006),glow,true);
  for(let k=0;k<5;k++){const o=new THREE.Mesh(new THREE.BoxGeometry(.01,.02,.25),alloy);o.position.set((k%2?1:-1)*half,q.h-.21,(k-2)*.30);o.rotation.x=.24;scratches.add(o);o.userData.c1OwnedMaterial=true}scratches.visible=C1.cars[i].damage>45;
@@ -3029,7 +3055,7 @@ function m23MakeCar(s,override=null){
  if(i===4){for(const x of [-.64,.64])cube2(.07,.09,1.62,trim,x,q.roof+.06,.39,'roof-rail');cube2(q.w*.9,.18,.12,alloy,0,q.b+.16,-q.l/2-.04,'skid-plate');}
  if(i===5){cube2(q.w*.76,.035,1.55,trim,0,q.h+.025,1.40,'pickup-bed');for(const x of [-half*.91,half*.91])cube2(.13,.26,1.65,paint,x,q.h+.13,1.37,'bed-rail');cube2(q.w*.9,.28,.09,paint,0,q.h+.13,2.25,'tailgate');for(const x of [-.75,.75])cube2(.09,.54,.10,alloy,x,q.h+.29,.45,'roll-bar');cube2(1.59,.09,.10,alloy,0,q.h+.54,.45,'roll-bar');cube2(q.w*.9,.15,.17,alloy,0,q.b+.22,-q.l/2-.04,'bull-bar');}
  if(i===6){for(const z of [-q.ax,q.ax]){cube2(q.w+.25,.13,.16,alloy,0,q.r,z,'axle');for(const x of [-.63,.63]){const spring=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.6,10),alloy);spring.position.set(x,.87,z);model.add(spring);spring.userData.c1OwnedMaterial=true}}cube2(q.w*.7,.10,.22,trim,0,q.roof+.05,.28,'roof-intake');}
- if(glow&&i!==3){const gm=lamp(glow.color);gm.emissiveIntensity=V5.night?2.1:.7;for(const x of [-half*.98,half*.98])cube2(.025,.035,Math.max(.3,2*(q.ax-archRadius-.04)),gm,x,q.b+.05,0,'body-glow');g.userData.glowMaterial=gm;}
+
  const scratches=new THREE.Group();model.add(scratches);
  for(let k=0;k<5;k++){const o=new THREE.Mesh(new THREE.BoxGeometry(.01,.02,.25),alloy);o.position.set((k%2?1:-1)*half,q.h-.21,(k-2)*.30);o.rotation.x=.24;scratches.add(o);o.userData.c1OwnedMaterial=true}scratches.visible=C1.cars[i].damage>45;
  g.userData={...g.userData,lights214:[white,red],paint:[paint],glow:!!glow,blackPaint:black,c2Model:true,scratches,wheels,shape:q,m23Model:true,m23ArchRadius:archRadius};g.position.set(0,0,3);return g;
@@ -3138,7 +3164,7 @@ function dusk216(){
  if(!p){sun.position.set(-30,40,15);return}
  const [sky,horizon,light,power,hemi]=[[0x638bbe,0xffcb72,0xffbf66,2.5,1.47],[0x91689c,0xffa550,0xffa047,2,1.26],[0x634779,0xff8653,0xff8745,1.42,1.07],[0x102453,0xc5827b,0x7798ef,.54,.75]][p-1];
  w.sunDisc.visible=false;u.top.value.setHex(sky);u.bottom.value.setHex(horizon);scene.background.copy(u.bottom.value);
- scene.fog.color.copy(u.bottom.value).lerp(u.top.value,.38);sun.position.set(13,25-4*p,-65);sun.color.setHex(light);sun.intensity=power;
+ scene.fog.near=60;scene.fog.far=V5.low?190:245;scene.fog.color.copy(u.bottom.value).lerp(u.top.value,.38);sun.position.set(13,25-4*p,-65);sun.color.setHex(light);sun.intensity=power;
  for(const h of w.hemis){h.color.setHex(p===4?0x99baff:0xffddbc);h.groundColor.setHex(p===4?0x443650:0x925951);h.intensity=hemi}
  for(const c of w.clouds){c.material.color.setHex(p===4?0x506798:0xffbc92);c.material.opacity*=.42}
  const badge=document.getElementById('weatherStatus');if(badge)badge.textContent=' · '+['','','GOLDEN HOUR','SUNSET','BLUE HOUR'][p===1?2:p]
@@ -3146,7 +3172,8 @@ function dusk216(){
 function d2SkyVisuals(){const w=Weather;d2SkyInit();const over=clamp((w.value-.55)/1.65,0,1),storm=clamp((w.value-2.4)/3.6,0,1),night=V5.night;
  const top=new THREE.Color(night?0x071a36:0x238fe0).lerp(new THREE.Color(night?0x101a28:0x596b7a),over).lerp(new THREE.Color(night?0x080f1a:0x1f2b3a),storm);
  const bottom=new THREE.Color(night?0x34465d:0x80c9f4).lerp(new THREE.Color(night?0x233344:0x81909b),over).lerp(new THREE.Color(night?0x142230:0x3b4b59),storm);top.lerp(new THREE.Color(0xb5d4f6),w.flash*.24);bottom.lerp(new THREE.Color(0xdbeaff),w.flash*.3);
- w.sky.position.copy(camera.position);w.sky.material.uniforms.top.value.copy(top);w.sky.material.uniforms.bottom.value.copy(bottom);scene.background.copy(bottom);scene.fog.color.copy(bottom);scene.fog.near=60-w.rain*12;scene.fog.far=(V5.low?190:245)-over*20-w.rain*35;
+ w.sky.position.copy(camera.position);w.sky.material.uniforms.top.value.copy(top);w.sky.material.uniforms.bottom.value.copy(bottom);scene.background.copy(bottom);scene.fog.color.copy(bottom).lerp(top,.33).multiplyScalar(night?.82:.61+storm*.10);
+ scene.fog.near=68-w.rain*17;scene.fog.far=(V5.low?210:259)-over*24-w.rain*42;
  sun.color.setHex(night?0xaac9f1:0xffedcc);sun.color.lerp(new THREE.Color(0x9eb4cf),over*.8);sun.intensity=(night?.65*(1-over*.35-storm*.15):3.1*(1-over*.72)*(1-storm*.64))+w.flash*.75;for(const h of w.hemis){h.color.setHex(night?0x91b0c9:0xdde6d0);h.color.lerp(new THREE.Color(0x91a4bc),over*.75);h.intensity=(night?.66:1.8)*(1-over*.32-storm*.18)+w.flash*.25;}w.sky.material.uniforms.cover.value=over*.96;w.sky.material.uniforms.clock.value=w.clock;w.sky.material.uniforms.shade.value.copy(top).lerp(bottom,.3);
  w.sunDisc.position.set(camera.position.x+22,39,-155);w.sunDisc.visible=!night;w.sunDisc.material.opacity=(1-over*.96)*(1-storm)*(1-clamp(w.rain*6,0,1));
  for(let i=0;i<w.clouds.length;i++){const c=w.clouds[i];c.material.opacity=(i<2?.6:clamp((w.value-.15)*.6,0,.7))*(1-storm*.65);c.material.color.setHex(night?0x52637b:0xffffff);c.material.color.lerp(new THREE.Color(night?0x25364b:0x768895),over).lerp(new THREE.Color(night?0x1b2a3c:0x3e5061),storm);c.position.x=camera.position.x+((c.userData.d22x+w.clock*(.2+w.wind*.65)+180)%360+360)%360-180;}
@@ -3400,7 +3427,7 @@ const StormD23={intensity:0,target:0,nextPhase:0,burstAt:Infinity,queue:[]};
 function resetStorm(){StormD23.intensity=0;StormD23.target=0;StormD23.nextPhase=Weather.clock+8+weatherRandom()*12;StormD23.burstAt=Infinity;StormD23.queue=[]}
 function weatherLightning(burst=false){const w=Weather,enhanced=level>=24&&w.value>=5.4,oldNext=w.nextLightning;d22_weatherLightning();if(enhanced){w.flash=clamp(w.flash*(1+StormD23.intensity*.18),.12,.35);w.thunderGain=Math.min(.12,w.thunderGain*(1+StormD23.intensity*.25));w.nextLightning=burst?oldNext:w.clock+(StormD23.intensity>.5?5+weatherRandom()*7:13+weatherRandom()*16);if(!burst&&StormD23.intensity>.45&&weatherRandom()<.42)StormD23.burstAt=w.clock+1.4+weatherRandom()*1.2}StormD23.queue.push({at:w.thunderAt,gain:w.thunderGain,distance:w.lightningDistance});if(StormD23.queue.length>6)StormD23.queue.shift();w.thunderAt=Infinity}
 function stormTick(dt){const w=Weather,s=StormD23,eligible=level>=24&&w.value>=5.4;if(!paused&&V5.started&&V5.damage<100&&!levelDone){if(eligible&&w.clock>=s.nextPhase){s.target=s.target>.5?.15+weatherRandom()*.2:.7+weatherRandom()*.3;s.nextPhase=w.clock+18+weatherRandom()*24}if(!eligible){s.target=0;s.burstAt=Infinity}s.intensity=damp(s.intensity,s.target,.28,dt);if(w.clock>=s.burstAt){s.burstAt=Infinity;weatherLightning(true)}for(let i=s.queue.length-1;i>=0;i--){const t=s.queue[i];if(w.clock>=t.at){w.thunderGain=t.gain;w.lightningDistance=t.distance;weatherThunder();s.queue.splice(i,1)}}}}
-function stormVisuals(){const w=Weather,s=StormD23;if(level<24||w.value<5.4)return;const dark=1-s.intensity*.18;w.sky.material.uniforms.top.value.multiplyScalar(dark);w.sky.material.uniforms.bottom.value.multiplyScalar(1-s.intensity*.10);w.sky.material.uniforms.shade.value.multiplyScalar(dark);scene.fog.color.copy(w.sky.material.uniforms.bottom.value);w.rainMesh.material.opacity*=.85+s.intensity*.5;w.rainMesh.geometry.setDrawRange(0,Math.floor((V5.low?320:1000)*w.rain*(.72+.28*s.intensity))*2)}
+function stormVisuals(){const w=Weather,s=StormD23;if(level<24||w.value<5.4)return;const dark=1-s.intensity*.18;w.sky.material.uniforms.top.value.multiplyScalar(dark);w.sky.material.uniforms.bottom.value.multiplyScalar(1-s.intensity*.10);w.sky.material.uniforms.shade.value.multiplyScalar(dark);scene.fog.color.multiplyScalar(1-s.intensity*.10);w.rainMesh.material.opacity*=.85+s.intensity*.5;w.rainMesh.geometry.setDrawRange(0,Math.floor((V5.low?320:1000)*w.rain*(.72+.28*s.intensity))*2)}
 
 let m2126Entropy=126;
 function m2126Random(){m2126Entropy=(Math.imul(m2126Entropy,1664525)+1013904223)>>>0;return m2126Entropy/4294967296;}
