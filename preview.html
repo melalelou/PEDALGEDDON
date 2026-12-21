@@ -352,6 +352,51 @@ body #coinPenalty#coinPenalty.show{animation:penalty2151 1.35s both}
 #garage #carlist [data-category=sticker] .pgOption{gap:2px;min-height:0}
 #garage #carlist .c1tabs{display:grid;grid-template-columns:repeat(4,1fr)}
 #garage #carlist .c1items[data-category=sticker]{height:96px}
+</style><style>#leagueModal .league-card .league-table{scrollbar-width:thin;scrollbar-color:#79948975 transparent;border:0;border-radius:5px;background:#0b201f80;overscroll-behavior:contain}
+#leagueModal .league-table::-webkit-scrollbar{width:4px}
+#leagueModal .league-table::-webkit-scrollbar-thumb{background:#79948975;border-radius:4px}
+#leagueModal .league-table table{table-layout:fixed;width:100%;border-spacing:0;border-collapse:separate}
+#leagueModal .league-card .league-table :is(th,td){border:0;vertical-align:middle;padding:6px 5px;width:auto;line-height:1.13}
+#leagueModal .league-card .league-table th{font-size:clamp(9px,1.3vw,12px);white-space:nowrap;letter-spacing:.045em;background:#24453e;color:#d0dfd9;z-index:1}
+#leagueModal .league-card .league-table td{border-bottom:1px solid #d6ffed17;font-size:clamp(11px,1.42vw,15px)}
+#leagueModal .league-card .league-table :is(th,td):first-child:not([colspan]){text-align:center;padding-inline:1px}
+#leagueModal .league-card .league-table :is(th,td):last-child:not([colspan]){padding-right:12px;text-align:right}
+#leagueModal .league-card .league-table td[colspan]{white-space:normal;text-align:left}
+#leagueModal .league-card .league-table td:is(:first-child,:last-child):not([colspan]){font-weight:900;font-style:italic;letter-spacing:-.035em;font-variant-numeric:tabular-nums;font-size:clamp(15px,2.1vw,22px)}
+#leagueModal .league-table td:first-child{color:#a1bab4}
+#leagueModal .league-table [data-rank="1"] td:first-child{color:#ffda77}
+#leagueModal .league-table [data-rank="2"] td:first-child{color:#d6e4f0}
+#leagueModal .league-table [data-rank="3"] td:first-child{color:#eda875}
+#leagueModal .league-table td b{font-weight:800;display:block}
+#leagueModal .league-table td small{display:block;color:#abc1bc;margin-top:2px;font-size:clamp(9px,1.2vw,12px);overflow-wrap:anywhere}
+#leagueModal .league-card .league-table tr.current{outline:none;color:var(--pg-green);background:#b6f43c26;box-shadow:inset 3px 0 var(--pg-green)}
+#leagueModal .league-table tr.current small{color:#deefc8}
+#leagueModal .league-table td:last-child span,#leagueModal #leagueNext>span{display:inline-block;white-space:nowrap}
+#leagueModal #leagueNext{display:flex;align-items:center;justify-content:center;line-height:1.15}
+#leagueModal #leagueNext>span{flex:none}
+@media(max-height:440px){
+ #leagueModal .league-card .league-table :is(td,th){padding:4px 3px}
+ #leagueModal .league-card .league-table td small{margin-top:1px}
+}
+@media(max-width:680px){
+ #leagueModal .league-card .league-table th{font-size:8px;letter-spacing:0}
+ #leagueModal .league-card .league-table td:first-child:not([colspan]){font-size:13px}
+}
+html:not(.m1) #leagueModal .league-card.m221Result{display:grid;grid-template-columns:18% minmax(0,1fr) 21%;width:min(1080px,100%);height:min(590px,88vh);min-height:320px;padding:clamp(8px,2vw,24px);gap:clamp(6px,1.4vw,16px)}
+html:not(.m1) .m221Result>.league-stats{grid-template-columns:100%;grid-template-rows:repeat(3,1fr);margin:0}
+html:not(.m1) .m221Result>.league-actions,html:not(.m1) .m221Ranking{display:flex;flex-flow:column;min-width:0;min-height:0;gap:10px;margin:0}
+html:not(.m1) .m221Result>.league-actions button{flex:0 1 17%;padding:6px 3px;font-size:clamp(10px,1.2vw,14px)}
+html:not(.m1) .m221Result #leagueNext{margin-top:auto;font-size:clamp(11px,1.3vw,16px)}
+html:not(.m1) .m221Ranking .league-table{flex:1;max-height:none;min-height:0}
+html:not(.m1) .m221RankHead h2{margin:4px 0;font-size:clamp(22px,3vw,38px)}
+html:not(.m1) .m221ResultDetails{max-height:34%;overflow:auto;font-size:13px;color:#d4e6c8}
+html:not(.m1) .m221ResultDetails summary{cursor:pointer;padding:7px 0}
+html:not(.m1) .m221Result .m22Rules{display:block}
+html:not(.m1) .m221Result .league-rules{display:none}
+#leagueModal .league-card .league-table tr.current td:first-child{box-shadow:inset 3px 0 var(--pg-green)}
+@media(max-height:300px){.m1 #leagueModal .m221Result>.league-actions{gap:4px}.m1 #leagueModal .m221Result>.league-actions button{min-height:36px}.m1 #leagueModal .m221Result #leagueNext{min-height:42px}}
+.m1 #leagueModal .m221Result #leagueRetry{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:clamp(9px,1.35vw,11px);padding-inline:1px}
+#leagueModal .league-table tbody tr{scroll-margin-top:29px}
 </style></head><body><canvas id="game"></canvas>
 <div id="stats" class="panel"><div><small>LEVEL</small><br><strong id="level">1</strong></div><div><small>STRECKE</small><br><strong><span id="distance">0</span><small> m</small></strong></div><div><small>VERPASST</small><br><strong id="misses">0</strong></div><div><small>SCORE</small><br><strong id="score">0</strong></div><div><small>COINS</small><br><strong id="coins">0</strong></div><div><small>SPEED</small><br><strong><span id="speed">0</span><small> km/h</small></strong></div></div><div id="coinPenalty" aria-live="polite"></div>
 <div id="help" class="panel"><b>STEUERUNG</b><br>← → / A D lenken<br>↑ / W beschleunigen<br>↓ / S bremsen<br>R neu starten<br><br>Level 2 Kurven · Level 3 Steine · Level 4 Mauern · Level 5 Gegenverkehr. Zombies im Gegenverkehr kannst du treffen!</div>
@@ -391,7 +436,7 @@ function m221ResultLayout(){
  card.querySelectorAll('.league-note,.league-breakdown,.m22Rules').forEach(el=>content.appendChild(el));
  details.appendChild(content);middle.appendChild(details);
  const actions=card.querySelector('.league-actions');
- for(const [id,label] of [['leagueGarage','GARAGE'],['leagueMenu','LEVELAUSWAHL'],['leagueRetry','LEVEL WIEDERHOLEN'],['leagueNext','NÄCHSTES LEVEL →']]){const button=document.getElementById(id);button.textContent=label;actions.appendChild(button)}
+ for(const [id,label] of [['leagueGarage','GARAGE'],['leagueMenu','LEVELAUSWAHL'],['leagueRetry','LEVEL WIEDERHOLEN'],['leagueNext','NÄCHSTES LEVEL →']]){const button=document.getElementById(id);if(id==='leagueNext'){button.innerHTML='<span>'+(League.view===50?'ENDLOSMODUS STARTEN':'NÄCHSTES LEVEL')+' <span style="display:inline-block;vertical-align:.08em">→</span></span>'}else button.textContent=label;actions.appendChild(button)}
  card.appendChild(stats);card.appendChild(middle);card.appendChild(actions);
  // Keep the current run visible after moving the existing table; no data rebuild.
  middle.querySelector('tr.current')?.scrollIntoView({block:'nearest'});
@@ -1473,6 +1518,12 @@ function d362Update(){
 // M2.15 • measure only on layout changes and new digit counts.
 function fit215(league=true){
  if(typeof getComputedStyle!=='function')return;
+ if(league){
+  const cells=Array.from(document.querySelectorAll('#leagueModal:not([hidden]) .league-table td:last-child span,#leagueModal:not([hidden]) #leagueNext>span'));
+  for(const el of cells)el.style.fontSize='';
+  const fits=cells.map(el=>{const box=el.parentElement,c=getComputedStyle(box),w=box.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-2;return w>0&&el.offsetWidth>w?Math.floor(parseFloat(getComputedStyle(el).fontSize)*w/el.offsetWidth*10)/10:0});
+  cells.forEach((el,i)=>{if(fits[i])el.style.fontSize=fits[i]+'px'})
+ }
  const values=Array.from(document.querySelectorAll(league?'#leagueModal:not([hidden]) .league-stats strong,#leagueModal:not([hidden]) .league-stats small,#stats strong':'#stats strong'));
  for(const el of values)el.style.fontSize='';
  const sizes=values.map(el=>{
@@ -1833,7 +1884,8 @@ function animate(now){if(!V5.manual)requestAnimationFrame(animate);const rawDt=(
  if(!paused&&V5.started&&V5.damage<100){const spec=specs[active],brake=keys.arrowdown||keys.s||keys[' '],steer=(keys.arrowleft||keys.a||TouchM2.left?-1:0)+(keys.arrowright||keys.d||TouchM2.right?1:0);V5.hitCooldown=Math.max(0,V5.hitCooldown-dt);V5.energy=Math.max(0,V5.energy-dt*8);const base=spec.cruise??(13+active*1.4),target=(base+(spec.max-base)*V5.energy/100)*(1-V5.damage*.0012);
  speed=balancedSpeed(target,brake,dt);if(blockedBy)speed=0;travel=blockedBy?(brake?-7*dt:0):speed*1.6*dt;if(brake&&speed<.7)travel=-5*dt;travel=Math.max(-levelDistance,travel);
  if(speed>23&&(steer||brake)&&elapsed-lastSkid>1.4){sound('skid',.25);lastSkid=elapsed}Balance.steering=damp(Balance.steering,steer,8*(1-Weather.wet*.12),dt);const oldCenter=trackCenterAt(levelDistance);levelDistance=Math.max(0,levelDistance+travel);const center=trackCenterAt(levelDistance);car.position.x=clamp(car.position.x+center-oldCenter+Balance.steering*(4.6+speed*.02)*(spec.handling??1)*weatherSteering()*dt+weatherDrift(dt),center-5.25,center+5.25);car.rotation.y=damp(car.rotation.y,trackAngleAt(levelDistance)-Balance.steering*.07,6,dt);car.rotation.z=damp(car.rotation.z,-steer*.07,7,dt);
- if(blockedBy){const clearance=blockedBy.kind?2.15:blockedBy.g.userData.width/2+1.05;if(Math.abs(car.position.x-blockedBy.g.position.x)>clearance||Math.abs(blockedBy.z-3)>(blockedBy.kind?3.5:blockedBy.g.userData.length/2+2.5)){blockedBy=null;msg('WEITER GEHT’S!','',650)}}
+ if(blockedBy&&!overlap162(blockedBy,.12)){blockedBy=null;msg('WEITER GEHT’S!','',650)}
+ travel=guard162(travel);
  routeGuard(dt);updateRoadChunks();updateScenery(travel);maintainZombieSupply();prepareHoleEncounters();PhaseB.travel=travel;C12.highWater=Math.max(C12.highWater,levelDistance);traffic.forEach(t=>t.c12prev=t.g.position.clone());cyclists.forEach(c=>{weatherRiderUnpose(c);moveCyclist(c,dt,travel);weatherRiderPose(c)});
  updateHazardsPhaseA(dt,travel);
  traffic.forEach(t=>moveTraffic(t,dt,travel));c12Contacts(dt);updateStains();updateBalancedFragments(dt);updateRockFX(dt,travel);updateParticles(dt,travel);elapsed+=dt;finishGate.position.set(trackCenterAt(levelLength),0,3-levelLength+levelDistance);finishGate.rotation.y=trackAngleAt(levelLength);if(!levelDone&&V5.damage<100&&levelDistance>=levelLength)showLevelResult();
@@ -1929,6 +1981,53 @@ function forwardObstacle(t,lane){const dir=directionSign(t),half=t.g.userData.wi
  cyclists.forEach(c=>{if(c.enabled&&!c.knocked)consider(c.z,c.x+(c.swayX||0),.4,1,c.dir===t.dir?c.v:0,'Radfahrer voraus')});
  const playerLane=car.position.x-trackCenterAt(levelDistance);consider(3,playerLane,.9,1.7,t.dir==='same'?speed*1.6:0,'Spieler voraus');return best;
 }
+// M2.16.2: local horizontal envelope measured on the seven assembled models,
+// including the outer tyre shoulders. Half width, nose, tail.
+const hull162=[
+ [[1.04,1.86,1.945],[1.10,2.01,2.095],[1.15,2.075,2.16],[1.2,2.195,2.28],[1.17,2.18,2.25],[1.21,2.435,2.48],[1.584,2.185,2.27]],
+ [[1.055,1.825,1.817],[1.098,1.97,1.959],[1.138,2.035,2.062],[1.198,2.155,2.2],[1.245,2.17,2.15],[1.255,2.525,2.405],[1.548,2.28,2.219]]
+];
+// Four separating axes. Return the shortest clearance along each world axis.
+// Only nearby objects enter the narrow phase. No mesh scans in the frame loop.
+function overlap162(o,margin=0,step=0){
+ const z=o.z+step;if(Math.abs(z-3)>8||!o.g.visible)return null;
+ const shape=hull162[+MobileM1.enabled][active],a=car.rotation.y,b=o.g.rotation.y,
+ ax=Math.cos(a),az=-Math.sin(a),bx=Math.cos(b),bz=-Math.sin(b),
+ offset=(shape[2]-shape[1])*.5,
+ x=o.kind?trackCenterAt(levelDistance+3-z)+o.laneX:o.g.position.x,
+ dx=x-car.position.x+az*offset,dz=z-3-ax*offset;
+ if(Math.abs(dx)>8)return null;
+ const aw=shape[0],al=(shape[1]+shape[2])*.5,
+ bw=o.kind==='wall'?1.15:o.kind==='rock'?.816*o.g.scale.x:o.g.userData.width*.5+.011,
+ bl=o.kind==='wall'?.41:o.kind==='rock'?.816*o.g.scale.x:o.g.userData.length*.5+.065;
+ let px=Infinity,pz=Infinity;
+ for(let k=0;k<4;k++){
+  const u=k===0?ax:k===1?-az:k===2?bx:-bz,v=k===0?az:k===1?ax:k===2?bz:bx;
+  const r=aw*Math.abs(u*ax+v*az)+al*Math.abs(v*ax-u*az)+bw*Math.abs(u*bx+v*bz)+bl*Math.abs(v*bx-u*bz)+margin;
+  const p=u*dx+v*dz;if(Math.abs(p)>=r)return null;
+  if(Math.abs(u)>1e-6)px=Math.min(px,(r-Math.sign(u*(dx||1))*p)/Math.abs(u));
+  if(Math.abs(v)>1e-6)pz=Math.min(pz,(r-Math.sign(v*(dz||1))*p)/Math.abs(v));
+ }
+ return {x:(dx<0?-1:1)*px,z:(dz<0?-1:1)*pz}
+}
+function separateSide162(o,hit){
+ const center=trackCenterAt(levelDistance),before=car.position.x;
+ car.position.x=clamp(before-hit.x,center-5.25,center+5.25);
+ const shift=hit.x+car.position.x-before;
+ if(!o.kind&&Math.abs(shift)>.00001){o.laneX+=shift;o.g.position.x+=shift}
+}
+// Cap the distance before updating scenery so stationary obstacles stay anchored.
+function guard162(travel){
+ for(const h of hazards){
+  if(h.kind!=='wall'&&h.rockSize!==2)continue;
+  const hit=overlap162(h,0,travel);if(!hit)continue;
+  if(Math.abs(hit.x)<Math.abs(hit.z)||hit.z*travel>=0)continue;
+  const stop=Math.sign(travel)*Math.max(0,Math.abs(travel)-Math.abs(hit.z));
+  const lane=car.position.x-trackCenterAt(levelDistance);
+  levelDistance+=stop-travel;travel=stop;car.position.x=trackCenterAt(levelDistance)+lane;
+ }
+ return travel
+}
 function moveTraffic(t,dt,travel){if(!t.g.visible)return;const speedBefore=t.v;t.cooldown=Math.max(0,t.cooldown-dt);const bounds=laneBounds(t),dir=directionSign(t),width=t.g.userData.width,length=t.g.userData.length;
  t.targetLane=clamp(t.targetLane,bounds[0],bounds[1]);const obstacle=forwardObstacle(t,t.laneX),lookAhead=12+t.v*2.6,needsAvoidance=obstacle.gap<lookAhead&&obstacle.velocity<t.baseV-1;
  const changing=Math.abs(t.targetLane-t.laneX)>.12;
@@ -1939,14 +2038,20 @@ function moveTraffic(t,dt,travel){if(!t.g.visible)return;const speedBefore=t.v;t
  let lateralTarget=clamp((t.targetLane-t.laneX)*1.0,-1.05,1.05);if(changing&&!availableLane(t,t.targetLane))lateralTarget=0;
  t.laneVelocity=damp(t.laneVelocity||0,lateralTarget,3,dt);const oldLane=t.laneX;t.laneX=clamp(t.laneX+t.laneVelocity*dt,bounds[0],bounds[1]);
  const currentObstacle=forwardObstacle(t,t.laneX),allowed=Math.max(0,currentObstacle.velocity+(currentObstacle.gap-5-t.v*1.5)/2.2),desired=Math.min(t.baseV,allowed);t.v+=clamp(desired-t.v,-6*dt,1.6*dt);if(currentObstacle.gap<2.1)t.v=Math.min(t.v,Math.max(0,currentObstacle.velocity));
- if(blockedBy===t&&Math.abs(car.position.x-t.g.position.x)<width/2+1.05)t.v=0;
+ if(blockedBy===t)t.v=0;
  t.brake214=t.v<speedBefore-.0001||t.v<.08&&desired<.08;let advance=t.v*dt;advance=Math.min(advance,Math.max(0,currentObstacle.gap-3)+Math.max(0,currentObstacle.velocity)*dt);const previous=t.z;t.z+=travel-dir*advance;
  roadPose(t,t.laneX);const yawOffset=clamp(Math.atan2((t.laneX-oldLane)/Math.max(dt,.001),Math.max(t.v,2)),-.18,.18);t.g.rotation.y-=dir*yawOffset;t.g.rotation.z=damp(t.g.rotation.z,-t.laneVelocity*.018,5,dt);
- const halfLength=length/2+1.6,contact=Math.min(previous,t.z)<3+halfLength&&Math.max(previous,t.z)>3-halfLength,dx=Math.abs(t.g.position.x-car.position.x);
- if(contact&&dx<width/2+.82){const relative=t.dir==='opposing'?speed*1.6+t.v:Math.abs(speed*1.6-t.v),power=clamp(relative/70,.1,1);if(t.cooldown===0&&relative>1.5){damageCar(power);t.cooldown=1.2;msg('BLECHKONTAKT','Tempo verloren · keine Coins verloren',1000)}
- if(t.z<3&&travel>=0){blockedBy=t;speed=0;t.v=0;t.z=Math.min(t.z,3-halfLength-.025)}else if(t.z>=3&&travel<0){blockedBy=t;t.v=0;t.z=Math.max(t.z,3+halfLength+.025)}t.g.position.z=t.z;
+ const hit=overlap162(t);
+ if(hit){const relative=t.dir==='opposing'?speed*1.6+t.v:Math.abs(speed*1.6-t.v),power=clamp(relative/70,.1,1);if(t.cooldown===0&&relative>1.5){damageCar(power);t.cooldown=1.2;msg('BLECHKONTAKT','Tempo verloren · keine Coins verloren',1000)}
+  if(Math.abs(hit.x)<Math.abs(hit.z))separateSide162(t,hit);
+  else{
+   if(hit.z*travel<0){blockedBy=t;speed=0}
+   t.v=0;t.z+=hit.z+Math.sign(hit.z)*.015;
+   t.g.position.set(trackCenterAt(levelDistance+3-t.z)+t.laneX,0,t.z);
+   const residual=overlap162(t);if(residual){t.z+=residual.z;t.g.position.z=t.z}
+  }
  }
- if(blockedBy===t&&(dx>width/2+1.05||Math.abs(t.z-3)>halfLength+.95))blockedBy=null;
+ if(blockedBy===t&&!overlap162(t,.12))blockedBy=null;
  if(levelDistance+3-t.z<C12.highWater-125||t.z<-1600){t.z=Math.min(-280,...traffic.filter(o=>o!==t).map(o=>o.z))-55-Math.random()*25;t.laneX=t.homeLane;t.targetLane=t.homeLane;t.laneVelocity=0;t.g.rotation.set(0,0,0);t.v=t.baseV;t.nextDecision=elapsed+2;roadPose(t,t.laneX);t.c12prev=t.g.position.clone()}
 }
 // D2.2 visual-only, bounded pool. Never participates in contact/reward systems.
@@ -1971,10 +2076,16 @@ function updateHazardsPhaseA(dt,travel){hazards.forEach(h=>{h.z+=travel;
   if(t===1)h.rolling=null;
  }
  h.g.position.set(h.laneX+trackCenterAt(levelDistance+3-h.z),0,h.z);if(h.zombie){h.zombie.position.y=-.34+Math.abs(Math.sin(elapsed*7+h.phase))*.07;h.zombie.rotation.x=.22+Math.sin(elapsed*8+h.phase)*.12;h.zombie.rotation.z=Math.sin(elapsed*9+h.phase)*.16}
- const touching=Math.abs(h.z-3)<2.1&&Math.abs(h.g.position.x-car.position.x)<(h.kind==='hole'?1.55*(h.holeSize||1):1.9);
- if(h.rockSize===2&&h.phaseHit&&!touching&&blockedBy!==h)h.phaseHit=false;if(travel>0&&!blockedBy&&touching&&!h.phaseHit){if(h.kind==='hole'){h.phaseHit=true;const loss=clamp(.22*(h.holeSize||1),.16,.35);speed*=1-loss;PhaseA.shake=.55;PhaseA.shakeTime=0;conditionDamage(1.5*(h.holeSize||1));sound('rumble',.4);msg('RUMPELSTRECKE!','Kurz langsamer · leichter Schaden · Coins und Punkte bleiben',950)}else if(h.kind==='wall'){blockedBy=h;damageCar(.45);speed=0;loseCoins(3);msg('MAUER!','−30 Punkte · Coins bleiben · S / ↓ zurück',1700)}else{
+ const solid=h.kind==='wall'||h.rockSize===2;
+ const hit=h.kind==='hole'?null:overlap162(h);
+ const touching=h.kind==='hole'?Math.abs(h.z-3)<2.1&&Math.abs(h.g.position.x-car.position.x)<1.55*(h.holeSize||1):hit||solid&&overlap162(h,.006);
+ if(solid&&hit)separateSide162(h,hit);
+ if(solid&&h.phaseHit&&blockedBy!==h&&!overlap162(h,.12))h.phaseHit=false;
+ if(touching&&!h.phaseHit&&(solid||travel>0&&!blockedBy)){
+ if(solid){h.phaseHit=true;if(!hit||Math.abs(hit.z)<=Math.abs(hit.x))blockedBy=h}
+ if(h.kind==='hole'){h.phaseHit=true;const loss=clamp(.22*(h.holeSize||1),.16,.35);speed*=1-loss;PhaseA.shake=.55;PhaseA.shakeTime=0;conditionDamage(1.5*(h.holeSize||1));sound('rumble',.4);msg('RUMPELSTRECKE!','Kurz langsamer · leichter Schaden · Coins und Punkte bleiben',950)}else if(h.kind==='wall'){damageCar(.45);speed=0;loseCoins(3);msg('MAUER!','−30 Punkte · Coins bleiben · S / ↓ zurück',1700)}else{
  h.phaseHit=true;conditionDamage(6);V5.energy*=.82;loseCoins(2);sound('rumble',.3);
- if(h.rockSize===2){blockedBy=h;speed=0;msg('FELSEN!','S / ↓ zurück',1200)}
+ if(h.rockSize===2){speed=0;msg('FELSEN!','S / ↓ zurück',1200)}
  else{
   const side=h.g.position.x<car.position.x?-1:1;
   h.rolling={x:h.laneX,to:side*(7.45+.56*Math.sin(h.z*11)),duration:h.rockSize?.93:.72,time:0,u:0,slide:1.55+speed*.04};
@@ -2302,6 +2413,12 @@ function decal216(parent,geometry,item,cols,rows,limit){
   const k=j*cols+i;uv.setXY(k,.5+pos.getX(k)/w,.5+(total*.5-length[j])/h)
  }
  const mat=new THREE.MeshBasicMaterial({map:badge216(item),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,side:THREE.DoubleSide,alphaTest:.32,toneMapped:false});
+ // The decal mesh follows the whole window. Mipmaps can bleed the outer
+ // pixels far into the clamped UV region. Clip after sampling to keep derivatives.
+ mat.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+   '#include <map_fragment>\nif(any(greaterThan(abs(vMapUv-vec2(.5)),vec2(.5)))) discard;');
+ };
  const decal=new THREE.Mesh(geo,mat);decal.name='rear-decal';decal.userData.c1OwnedMaterial=true;parent.add(decal);
 }
 // Coordinates on the existing rear panel, left to centre. Mirror around the vehicle axis.
@@ -3402,14 +3519,14 @@ function leagueCoins(kind,amount){if(League.run&&!League.run.completed)League.ru
 function commitRank(){const r=League.run;if(!r||r.completed||r.level!==level||V5.damage>=100||D1.failed||levelDistance<levelLength)return false;r.completed=true;const e={id:r.id,level,score:Math.max(0,Math.floor(score)),vehicle:active,vehicles:r.vehicles.slice(),distance:Math.round(levelLength),date:new Date().toISOString()};r.record=e;const old=level<=50?League.data.levels[level]||[]:League.data.endless;r.personalBest=!old.length||e.score>Math.max(...old.map(x=>x.score));if(level<=50){League.data.levels[level]=[...old.filter(x=>x.id!==e.id),e].sort(recordOrder).slice(0,5);const rank=rankRows(level,e).find(x=>x.id===e.id).rank;r.newCrown=rank===1&&!League.data.crowns.includes(level);if(rank===1&&!League.data.crowns.includes(level))League.data.crowns.push(level)}else League.data.endless=trimEndless([...old.filter(x=>x.id!==e.id),e]);PhaseA.highestLevel=Math.max(PhaseA.highestLevel,level+1);PhaseA.lastLevel=level+1;levelDone=true;paused=true;finishGate.visible=false;clearControls();saveProgress(true);sortLevelChoices();return true}
 function showLevelResult(){if(!commitRank())return;document.querySelector('#levelModal').style.display='none';showLeague(level,false);hud()}
 function leagueNumber(n){return Math.round(n).toLocaleString('de-CH')}
-function showLeague(n,viewOnly=true){League.view=n;League.viewOnly=viewOnly;League.returnPaused=paused;paused=true;clearControls();const modal=document.getElementById('leagueModal'),run=!viewOnly?League.run:null,e=run?.record,rows=rankRows(n,e),own=e?rows.find(r=>r.id===e.id):null;const next=own?rows.filter(r=>r.score>e.score).sort((a,b)=>a.score-b.score)[0]:null,top=rows[0];const date=e=>e.date?new Date(e.date).toLocaleDateString('de-CH'):'',carName=e=>specs[e.vehicle].name+(e.vehicles?.length>1?' · Fahrzeugwechsel':'');let body=rows.map(r=>`<tr class="${r.virtual?'rival':'personal'} ${e?.id===r.id?'current':''}"><td>${r.rank}${r.tied?' =':''}</td><td><b>${r.virtual?r.name:e?.id===r.id?'DU · DIESE FAHRT':'DU · BESTLEISTUNG'}</b><small>${r.virtual?'Virtueller Konkurrent':(n>=51?'Level '+r.level+' · ':'')+carName(r)+' · '+date(r)}</small></td><td>${leagueNumber(r.score)}</td></tr>`).join('');const champion=run?.newCrown&&!run.crownShown;if(champion)run.crownShown=true;const ledger=run?.ledger,earned=ledger?Object.values(ledger).reduce((a,b)=>a+b,0):0;
+function showLeague(n,viewOnly=true){League.view=n;League.viewOnly=viewOnly;League.returnPaused=paused;paused=true;clearControls();const modal=document.getElementById('leagueModal'),run=!viewOnly?League.run:null,e=run?.record,rows=rankRows(n,e),own=e?rows.find(r=>r.id===e.id):null;const next=own?rows.filter(r=>r.score>e.score).sort((a,b)=>a.score-b.score)[0]:null,top=rows[0];const date=e=>e.date?new Date(e.date).toLocaleDateString('de-CH'):'',carName=e=>specs[e.vehicle].name+(e.vehicles?.length>1?' · Fahrzeugwechsel':'');let body=rows.map(r=>`<tr data-rank="${r.rank}" class="${r.virtual?'rival':'personal'} ${e?.id===r.id?'current':''}"><td>${String(r.rank).padStart(2,"0")}${r.tied?' =':''}</td><td><b>${r.virtual?r.name:e?.id===r.id?'DU · DIESE FAHRT':'DU · BESTLEISTUNG'}</b><small>${r.virtual?'Virtueller Konkurrent':(n>=51?'Level '+r.level+' · ':'')+carName(r)+' · '+date(r)}</small></td><td><span>${leagueNumber(r.score)}</span></td></tr>`).join('');const champion=run?.newCrown&&!run.crownShown;if(champion)run.crownShown=true;const ledger=run?.ledger,earned=ledger?Object.values(ledger).reduce((a,b)=>a+b,0):0;
 modal.innerHTML=`<section class="league-card" role="dialog" aria-modal="true" aria-labelledby="leagueTitle"><div class="league-eyebrow">${n===10001?'ARCHIV · M2.15.1 · ENDLOSMODUS':n<=50?'KAMPAGNE · LEVEL '+n:'ENDLOSMODUS · ERFOLGREICHE ETAPPEN'}</div><h2 id="leagueTitle">${e?'LEVEL COMPLETE!':'ROAD LEGENDS'}</h2>${champion?'<div class="champion">👑 NEW CHAMPION!</div>':''}${n===50&&e?'<p class="league-note">CAMPAIGN CLEARED! Das Kampagnenfinale ist geschafft. Weiter geht’s im Endlosmodus.</p>':''}
 ${e?`<div class="league-stats"><div><small>PUNKTE</small><strong>${leagueNumber(e.score)}</strong></div><div><small>PLATZ${own.tied?' · GETEILT':''}</small><strong>${own.rank}</strong></div><div><small>VERDIENTE COINS</small><strong>+${leagueNumber(earned)}</strong></div></div><p class="league-note">${carName(e)}${run.personalBest?' · ★ NEUER PERSÖNLICHER REKORD':''}</p><p class="league-note">${next?'Zum nächsten höheren Platz: '+leagueNumber(next.score-e.score+1)+' Punkte · Zu Platz 1: '+leagueNumber(top.score-e.score+1)+' Punkte.':'Spitzenplatz erreicht!'} Gleichstand teilt den Rang.</p>`:`<label class="league-select">RANGLISTE <select id="leagueSelect">${Array.from({length:50},(_,i)=>`<option value="${i+1}" ${n===i+1?'selected':''}>${League.data.crowns.includes(i+1)?'👑 ':''}Level ${i+1}</option>`).join('')}<option value="51" ${n>=51&&n<=10000?'selected':''}>Endlosmodus</option>${League.data.archive215.length?`<option value="10001" ${n===10001?'selected':''}>Archiv · M2.15.1</option>`:''}</select></label>`}
-<div class="league-table"><table><thead><tr><th>Rang</th><th>Fahrer / Fahrzeug</th><th>Punkte</th></tr></thead><tbody>${body||'<tr><td colspan="3">Noch keine erfolgreiche Endlos-Etappe gespeichert.</td></tr>'}</tbody></table></div>
+<div class="league-table"><table><colgroup><col style="width:12%"><col style="width:63%"><col style="width:25%"></colgroup><thead><tr><th>Rang</th><th>Fahrer / Fahrzeug</th><th>Punkte</th></tr></thead><tbody>${body||'<tr><td colspan="3">Noch keine erfolgreiche Endlos-Etappe gespeichert.</td></tr>'}</tbody></table></div>
 ${n>=51&&n<=10000?`<p class="league-note">Längste abgeschlossene Etappe: ${leagueNumber(Math.max(0,...League.data.endless.map(x=>x.distance)))} m · Höchstes gespeichertes Etappenlevel: ${Math.max(0,...League.data.endless.map(x=>x.level))||'–'}. Gespeichert werden die besten fünf Punktzahlen und fünf Streckenleistungen.</p>`:''}
 ${ledger?`<details class="league-breakdown"><summary>Coin-Aufschlüsselung · bereits dem Guthaben gutgeschrieben</summary><p>Leichte Treffer ${ledger.light} · Direkte Treffer ${ledger.direct} · Spektakuläre Treffer ${ledger.spectacular} · Combos ${ledger.combo} · Spezialtreffer ${ledger.special}</p><p>Keine zusätzliche Coin-Prämie für Rang oder Krone.</p></details>`:''}
 <p class="league-rules">Punkte: Treffer 5 / 10 / 20 · Combo 50–150 · Spezialtreffer 100. Hindernisse können Punkte kosten. Gleiche Wertung für alle Fahrzeuge. Nur erfolgreich abgeschlossene Fahrten werden gespeichert.</p><div class="league-actions">${e?`<button id="leagueRetry">Level wiederholen</button><button id="leagueNext" class="league-primary">${n===50?'Endlosmodus starten':'Nächstes Level'} →</button><button id="leagueMenu">Levelauswahl</button><button id="leagueGarage">Garage</button>`:'<button id="leagueClose">Zurück</button>'}</div></section>`;modal.hidden=false;document.getElementById(e?'leagueNext':'leagueClose').focus();if(e)modal.querySelector('tr.current')?.scrollIntoView({block:'nearest'});
-if(e){document.getElementById('leagueRetry').onclick=()=>leagueStart(n);document.getElementById('leagueNext').onclick=()=>leagueStart(n+1);document.getElementById('leagueMenu').onclick=()=>{modal.hidden=true;document.getElementById('settingsBtn').click()};document.getElementById('leagueGarage').onclick=()=>{modal.hidden=true;openGarage()}}else{document.getElementById('leagueClose').onclick=()=>{modal.hidden=true;paused=League.returnPaused};document.getElementById('leagueSelect').onchange=ev=>{const previous=League.returnPaused;showLeague(+ev.target.value,true);League.returnPaused=previous}}if(MobileM1.enabled){m22RankDetails();m221ResultLayout()}fit215()}
+if(e){document.getElementById('leagueRetry').onclick=()=>leagueStart(n);document.getElementById('leagueNext').onclick=()=>leagueStart(n+1);document.getElementById('leagueMenu').onclick=()=>{modal.hidden=true;document.getElementById('settingsBtn').click()};document.getElementById('leagueGarage').onclick=()=>{modal.hidden=true;openGarage()}}else{document.getElementById('leagueClose').onclick=()=>{modal.hidden=true;paused=League.returnPaused};document.getElementById('leagueSelect').onchange=ev=>{const previous=League.returnPaused;showLeague(+ev.target.value,true);League.returnPaused=previous}}if(MobileM1.enabled||e){m22RankDetails();m221ResultLayout()}fit215()}
 function leagueStart(n){document.getElementById('leagueModal').hidden=true;document.getElementById('launch').style.display='none';level=n;V5.started=true;configureLevel();if(V5.damage>=100)updateDisabled();saveProgress(true)}
 function leagueInit(){document.body.insertAdjacentHTML('beforeend','<div id="leagueModal" hidden></div>');const b=document.createElement('button');b.id='showRankings';b.textContent='👑 Ranglisten · '+League.data.crowns.length+'/50 Kronen';b.onclick=()=>showLeague(+document.getElementById('levelChoice').value,true);document.querySelector('#launchCard .choices').after(b);document.getElementById('leagueModal').addEventListener('keydown',ev=>{if(ev.key==='Escape'&&League.viewOnly)document.getElementById('leagueClose').click()})}
 
