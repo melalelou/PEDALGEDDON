@@ -2332,6 +2332,54 @@ function penalty2151(el,lost){
 }
 function loseCoins(amount){const penalty=amount*10,lost=Math.min(score,penalty);score-=lost;hud();const el=document.querySelector('#coinPenalty');penalty2151(el,lost);el.classList.add('show');clearTimeout(loseCoins.timer);loseCoins.timer=setTimeout(()=>el.classList.remove('show'),1400)}
 function c12base_recycleCyclist(c){phaseA_recycleCyclist(c);c.nextManeuver=elapsed+rng(2,5);c.nextFall=elapsed+rng(9,15)/Balance.intensity;c.nextCircle=elapsed+rng(8,14)/Balance.intensity;c.v=c.baseV=c.behaviourSpeed||6;c.maneuverLabel='';}
+// Road-local coordinates. Obstacles have not received this frame's scroll yet.
+function steer164(c,oldX,x,dir,bounds,dt,travel){
+ let p=c.pass164;
+ if(p&&(!p.h.g.visible||p.h.rolling||dir*(c.z-travel-p.h.z)<-p.end||Math.abs(c.z-travel-p.h.z)>30)){
+  if(p.mode!==2)c.release164=1;
+  p=c.pass164=null
+ }
+ if(!p){
+  let nearest=Infinity,obstacle=null,clearance=0,end=0;
+  for(const h of hazards){
+   if(!h.g.visible||h.kind==='hole'||h.rolling)continue;
+   const gap=dir*(c.z-travel-h.z);
+   if(gap>Math.max(14,c.v*1.65+4)||gap>=nearest||gap< -3)continue;
+   const wall=h.kind==='wall',r=wall?1.15:.816*h.g.scale.x;
+   const length=(wall?.41:r)+1.15;
+   if(gap< -length||Math.abs(x-h.laneX)>r+.55+Math.min(.85,Math.abs(x-c.x)+.24))continue;
+   nearest=gap;obstacle=h;clearance=r+.55;end=length
+  }
+  if(!obstacle){
+   if(c.release164>0){
+    c.release164=Math.max(0,c.release164-dt*1.35);
+    return oldX+clamp((c.x+(x-c.x)*(1-c.release164))-oldX,-4*dt,4*dt)
+   }
+   return x
+  }
+  const h=obstacle,left=h.laneX-clearance-.31,right=h.laneX+clearance+.31;
+  let target=left<bounds[0]?right:right>bounds[1]?left:x<h.laneX?left:right;
+  const other=target===left?right:left;
+  if(other>=bounds[0]&&other<=bounds[1]&&traffic.some(t=>t.g.visible&&Math.abs(t.z-h.z)<10&&Math.abs(t.laneX-target)<(t.g.userData.width||2)*.5+.65))target=other;
+  // Stable per encounter, independent of the frame rate and of the player's lane.
+  const roll=Math.random(),mode=roll<.7?0:roll<.9?1:2;
+  p=c.pass164={h,end,clearance,mode,target:clamp(target,bounds[0],bounds[1]),side:Math.sign(target-h.laneX),start:Math.max(.01,nearest-end),from:oldX};
+ }
+ const gap=dir*(c.z-travel-p.h.z);
+ if(p.mode===2)return x;
+ const u=p.waiting?1:clamp(1-(gap-p.end)/p.start,0,1);
+ const t=p.mode?clamp((u-.24)/.7,0,1):Math.min(1,u/.88);
+ const mix=t*t*(3-2*t);
+ const aim=p.from+(p.target-p.from)*mix+(p.mode?.32*p.side*Math.sin(3*Math.PI*t)*Math.sin(Math.PI*t):0);
+ const limit=dt*(p.mode?5.8:3.9);
+ const lane=clamp(oldX+clamp(aim-oldX,-limit,limit),bounds[0],bounds[1]);
+ // Late arrivals slow at the leading edge, never snap through a barrier.
+ if(gap<=p.end&&gap>0&&p.side*(lane-p.h.laneX)<p.clearance){
+  p.waiting=true;c.z=p.h.z+travel+dir*Math.min(p.end+.02,dir*(c.previousZ-p.h.z));c.v=Math.min(c.v,1.4)
+ }
+ c.x=c.targetX=c.baseX=lane;
+ return lane
+}
 function c11base_moveCyclist(c,dt,travel){
  if(!c.enabled)return;const d=c.g.userData,style=c.behaviour??0,dir=directionSign(c),bounds=laneBounds(c,.45);
  if(c.knocked){d.wheels.forEach(w=>w.rotation.x-=c.v*dt/.39);if(animateZombieFling(c,dt))recycleCyclist(c);return}
@@ -2350,12 +2398,22 @@ function c11base_moveCyclist(c,dt,travel){
  let loopYaw=null;
  if(c.circle){const loop=c.circle;loop.time+=dt;loop.z+=travel;const a=loop.time/3.6*Math.PI*2,r=.78;lateral=loop.x+loop.side*r*(1-Math.cos(a))*.5;c.z=loop.z-dir*r*Math.sin(a);const vx=loop.side*r*.5*Math.sin(a),vz=-dir*r*Math.cos(a);loopYaw=Math.atan2(-vx,-vz);c.v=1.4;if(loop.time>=3.6){c.x=loop.x;c.circle=null;c.maneuverLabel=''}}
  else{c.v=damp(c.v,forward,2,dt);c.z+=travel-dir*c.v*dt;lateral=clamp(c.x+sway,bounds[0],bounds[1])}
+ if(loopYaw===null){
+  lateral=steer164(c,oldX,lateral,dir,bounds,dt,travel);
+  if(c.pass164?.mode===1)roll+=.14*Math.sin(elapsed*8+c.phase);
+ }
  c.swayX=lateral-c.x;roadPose(c,lateral);const lateralSpeed=(lateral-oldX)/Math.max(dt,.001);c.g.rotation.y=loopYaw===null?c.g.rotation.y-dir*clamp(Math.atan2(lateralSpeed,Math.max(c.v,1)),-.45,.45):loopYaw+trackAngleAt(levelDistance+3-c.z);c.g.rotation.z=roll;d.head.rotation.y=headYaw;pedalPose(c,dt);if(style===3)d.rider.rotation.z=Math.sin(elapsed*8+c.phase)*.16;if(style===1)d.rider.rotation.x=-.26;
  const crossed=Math.min(c.previousZ,c.z)<4.1&&Math.max(c.previousZ,c.z)>.8,dx=Math.abs(c.g.position.x-car.position.x),impactSpeed=Math.max(0,speed*1.6+(c.dir==='opposing'?c.v:-c.v));if(rearContact(c,dt))return;
  if(crossed&&dx<1.75&&impactSpeed>2&&!c.passed){const direct=dx<1.02&&impactSpeed>=14;flingZombie(c,direct?'over':'side');rewardHit(c,direct,impactSpeed)}
  else if(c.z>6&&!c.passed){c.passed=true;missed++}
  // Environmental slapstick is not automatically a player hit / energy source.
- if(!c.knocked){const hazard=hazards.find(h=>h.g.visible&&Math.abs(h.z-c.z)<1&&Math.abs(h.laneX-lateral)<.8);if(hazard){if(hazard.kind==='hole'){/* checked from the actual swept front wheel below */}else selfTumble(c)}}
+ if(!c.knocked){
+  for(const h of hazards){
+   if(!h.g.visible||h.kind==='hole'||Math.abs(h.z+travel-c.z)>2.5)continue;
+   const wall=h.kind==='wall',r=wall?1.15:.816*h.g.scale.x;
+   if(Math.abs(h.z+travel-c.z)<(wall?.41:r)+1.02&&Math.abs(h.laneX-lateral)<r+.4){selfTumble(c);break}
+  }
+ }
  if(c.z>15||c.z<-1100)recycleCyclist(c);if(c.z>-25&&c.z<0&&elapsed-lastGrunt>2.5){sound('grunt',.3);lastGrunt=elapsed}
 }
 function c12base_selfTumble(c){const energy=V5.energy,combo=V5.combo,lastHit=V5.lastHit,playerSpeed=speed;speed=0;flingZombie(c,'side');speed=playerSpeed;V5.energy=energy;V5.combo=combo;V5.lastHit=lastHit;c.selfFall=true;c.power=.15;c.air.multiplyScalar(.5);c.bikeAir.multiplyScalar(.5);c.spin=1.3;c.flightDuration=2.7;c.maneuverLabel='HOPPLA!';}
@@ -2712,17 +2770,18 @@ function c14base_maintainZombieSupply(){if(C13.initializing)return;for(const c o
 function recycleCyclist(c){if(c.enabled&&relevant(c)&&(c.z>-450||c.knocked||c.stuckTime))return;c.enabled=c.g.visible=false;c.c13managed=false}
 function c13MayFall(c){return !c.c13managed||(c.c13fallAllowed&&c.c13visibleTime>5.5&&cyclists.filter(o=>o.enabled&&o.z>-130&&o.z<0&&!o.knocked&&!o.stuckTime).length>=4)}
 function d22_moveCyclist(c,dt,travel){if(!c.enabled)return;c.g.visible=c.z>-175&&c.z<35;if(c.c13managed&&!c.knocked&&!c.stuckTime)c13RiderClearance(c,dt);
-if(c.c13managed&&!c.knocked&&!c.stuckTime&&c.z<-175){c.c12prev=c.g.position.clone();c.previousZ=c.z;c.z+=travel-directionSign(c)*c.v*dt;c13LimitFollowing(c,dt,travel);roadPose(c,c.x);if(!relevant(c))recycleCyclist(c);c13Detail(c);return}
+if(c.c13managed&&!c.knocked&&!c.stuckTime&&c.z<-175){c.c12prev=c.g.position.clone();c.previousZ=c.z;c.z+=travel-directionSign(c)*c.v*dt;c13LimitFollowing(c,dt,travel);
+ const farLane=steer164(c,c.x,c.x,directionSign(c),laneBounds(c,.45),dt,travel);roadPose(c,farLane);if(!relevant(c))recycleCyclist(c);c13Detail(c);return}
 if(!c.knocked&&!c.stuckTime&&c.z>-110&&c.z<-9)c.c13visibleTime=(c.c13visibleTime||0)+dt;c13base_moveCyclist(c,dt,travel);if(c.c13managed&&!c.knocked&&!c.stuckTime){const yaw=c.g.rotation.y;c13LimitFollowing(c,dt,travel);roadPose(c,c.x+(c.swayX||0));c.g.rotation.y=yaw}c.g.visible=c.enabled&&c.z>-175&&c.z<35;c13Detail(c)}
 function d1base_configureLevel(){C13.initializing=true;c13base_configureLevel();C13.serial=0;C13.group=0;C13.spawned=0;C13.spawnLog=[];C13.poolPeak=0;C13.lastSupply=elapsed;for(const c of cyclists)if(!c.holeEncounter){c.enabled=c.g.visible=false;c.c13managed=false}for(let z=-32;z>-240;z-=spawnSpacing()*(.9+Math.random()*.2))placeSupplyGroup(z,true);C13.initializing=false;sortLevelChoices()}
 function sortLevelChoices(){const select=document.querySelector('#levelChoice');if(!select)return;const selected=select.value||String(level),values=new Set([...select.options].map(o=>+o.value));for(let n=1;n<=Math.max(12,PhaseA.highestLevel);n++)values.add(n);values.add(+selected);select.replaceChildren(...[...values].filter(n=>m2LevelAllowed(n)).sort((a,b)=>a-b).map(n=>new Option((League.data.crowns.includes(n)?'👑 ':'')+'Level '+n+(n>=51?' · Endlos':n===50?' · Finale':'')+(n===PhaseA.highestLevel?' (Fortschritt)':''),String(n))));select.value=m2LevelAllowed(+selected)?selected:String(Math.min(PhaseA.lastLevel,PhaseA.highestLevel));select.style.maxHeight='60vh';const b=document.getElementById('showRankings');if(b)b.textContent='👑 Ranglisten · '+League.data.crowns.length+'/50 Kronen'}
 function d1base_applyProgress(data){c13base_applyProgress(data);sortLevelChoices()}
 function d1base_initV06(){c13base_initV06();sortLevelChoices();const b=document.querySelector('#settingsBtn'),old=b.onclick;b.onclick=()=>{old();sortLevelChoices()};document.querySelector('#phaseLabel').textContent='0.6 / MOBILE PHASE M2.2'}
-function c14base_c13RiderClearance(c,dt){c.c13leader=null;const obstruction=traffic.filter(t=>t.g.visible&&t.dir==='same'&&t.z<c.z&&c.z-t.z<24&&Math.abs(t.laneX-(c.x+(c.swayX||0)))<(t.g.userData.width||1.8)/2+.6).sort((a,b)=>b.z-a.z)[0],hazard=hazards.find(h=>h.g.visible&&h.kind!=='hole'&&h.z<c.z&&c.z-h.z<19&&Math.abs(h.laneX-c.x)<1.65),object=obstruction||hazard;if(!object)return;const lanes=level>=5?[1.45,4.55]:[-3.7,0,3.7],alternate=lanes.filter(x=>Math.abs(x-c.x)>1.5&&!traffic.some(t=>t.g.visible&&Math.abs(t.z-c.z)<25&&Math.abs(t.laneX-x)<2)&&!hazards.some(h=>h.g.visible&&Math.abs(h.z-c.z)<20&&Math.abs(h.laneX-x)<1.7)).sort((a,b)=>Math.abs(a-c.x)-Math.abs(b-c.x))[0];if(alternate!==undefined){c.x=damp(c.x,alternate,1.8,dt);c.baseX=c.targetX=alternate;c.swayX=0}if(obstruction){const gap=c.z-obstruction.z-(obstruction.g.userData.length||4)/2-1.1;c.c13leader={z:c.z,maxAdvance:Math.max(0,gap-.8)+Math.max(0,obstruction.v)*dt};c.v=Math.min(c.v,Math.max(0,obstruction.v+(gap-3)/1.6))}}
+function c14base_c13RiderClearance(c,dt){c.c13leader=null;const obstruction=traffic.filter(t=>t.g.visible&&t.dir==='same'&&t.z<c.z&&c.z-t.z<24&&Math.abs(t.laneX-(c.x+(c.swayX||0)))<(t.g.userData.width||1.8)/2+.6).sort((a,b)=>b.z-a.z)[0];if(!obstruction)return;const lanes=level>=5?[1.45,4.55]:[-3.7,0,3.7],alternate=lanes.filter(x=>Math.abs(x-c.x)>1.5&&!traffic.some(t=>t.g.visible&&Math.abs(t.z-c.z)<25&&Math.abs(t.laneX-x)<2)&&!hazards.some(h=>h.g.visible&&Math.abs(h.z-c.z)<20&&Math.abs(h.laneX-x)<1.7)).sort((a,b)=>Math.abs(a-c.x)-Math.abs(b-c.x))[0];if(alternate!==undefined){c.x=damp(c.x,alternate,1.8,dt);c.baseX=c.targetX=alternate;c.swayX=0}if(obstruction){const gap=c.z-obstruction.z-(obstruction.g.userData.length||4)/2-1.1;c.c13leader={z:c.z,maxAdvance:Math.max(0,gap-.8)+Math.max(0,obstruction.v)*dt};c.v=Math.min(c.v,Math.max(0,obstruction.v+(gap-3)/1.6))}}
 function c14base_c13LimitFollowing(c,dt,travel){const f=c.c13leader;if(f){c.z=Math.max(c.z,f.z+travel-f.maxAdvance);c.c13leader=null}}
 let c13DistantMaterial;
 function c13Detail(c){if(!c.c13managed)return;if(!c.c13lod){c.g.updateMatrixWorld(true);const inv=c.g.matrixWorld.clone().invert(),p=[],n=[],colors=[];c.c13detail=[...c.g.children];c.g.traverse(o=>{if(!o.isMesh||Array.isArray(o.material)||!o.material.color)return;const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));const pos=geo.attributes.position,normal=geo.attributes.normal,color=o.material.color;for(let i=0;i<pos.count;i++){p.push(pos.getX(i),pos.getY(i),pos.getZ(i));n.push(normal?.getX(i)||0,normal?.getY(i)||1,normal?.getZ(i)||0);const vc=geo.attributes.color;colors.push(color.r*(vc?vc.getX(i):1),color.g*(vc?vc.getY(i):1),color.b*(vc?vc.getZ(i):1))}geo.dispose()});const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geometry.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geometry.computeBoundingSphere();c13DistantMaterial??=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});c.c13lod=new THREE.Mesh(geometry,c13DistantMaterial);c.g.add(c.c13lod)}const distant=c.z<-80&&!c.knocked&&!c.stuckTime;c.c13lod.visible=distant;for(const child of c.c13detail)child.visible=!distant}
-function restoreRider(c){delete c.d23HoleStation;delete c.d23HoleSeverity;c.d23Wobble=0;if(c.c13detail)for(const child of c.c13detail)child.visible=true;if(c.c13lod)c.c13lod.visible=false;c.c13managed=false;c.c13leader=null;c13base_restoreRider(c)}
+function restoreRider(c){c.pass164=null;c.release164=0;delete c.d23HoleStation;delete c.d23HoleSeverity;c.d23Wobble=0;if(c.c13detail)for(const child of c.c13detail)child.visible=true;if(c.c13lod)c.c13lod.visible=false;c.c13managed=false;c.c13leader=null;c13base_restoreRider(c)}
 
 // Bidirectional supply, using the existing total budget and return-area rules.
 function zombieDirectionCounts(){const count={same:0,opposing:0,farSame:0,farOpposing:0};for(const c of cyclists){if(!c.enabled||c.knocked||c.stuckTime||c.z>=0||c.z<=-270)continue;count[c.dir]++;if(c.z<-165)count[c.dir==='same'?'farSame':'farOpposing']++}return count}
@@ -2735,7 +2794,7 @@ function maintainZombieSupply(){if(level<5){c14base_maintainZombieSupply();retur
  if(shortage&&elapsed-C13.lastSupply>cadence&&placeSupplyGroup(-190-Math.random()*25))C13.lastSupply=elapsed;
 }
 function c13RiderClearance(c,dt){if(level<5||c.dir!=='opposing'){c14base_c13RiderClearance(c,dt);return}c.c13leader=null;const dir=directionSign(c),forward=o=>dir*(c.z-o.z);
- const obstruction=traffic.filter(t=>t.g.visible&&t.dir===c.dir&&forward(t)>0&&forward(t)<24&&Math.abs(t.laneX-(c.x+(c.swayX||0)))<(t.g.userData.width||1.8)/2+.6).sort((a,b)=>forward(a)-forward(b))[0],hazard=hazards.find(h=>h.g.visible&&h.kind!=='hole'&&forward(h)>0&&forward(h)<19&&Math.abs(h.laneX-c.x)<1.65);if(!obstruction&&!hazard)return;
+ const obstruction=traffic.filter(t=>t.g.visible&&t.dir===c.dir&&forward(t)>0&&forward(t)<24&&Math.abs(t.laneX-(c.x+(c.swayX||0)))<(t.g.userData.width||1.8)/2+.6).sort((a,b)=>forward(a)-forward(b))[0];if(!obstruction)return;
  const alternate=[-4.55,-1.45].filter(x=>Math.abs(x-c.x)>1.5&&!traffic.some(t=>t.g.visible&&Math.abs(t.z-c.z)<25&&Math.abs(t.laneX-x)<2)&&!hazards.some(h=>h.g.visible&&Math.abs(h.z-c.z)<20&&Math.abs(h.laneX-x)<1.7)).sort((a,b)=>Math.abs(a-c.x)-Math.abs(b-c.x))[0];if(alternate!==undefined){c.x=damp(c.x,alternate,1.8,dt);c.baseX=c.targetX=alternate;c.swayX=0}
  if(obstruction){const gap=forward(obstruction)-(obstruction.g.userData.length||4)/2-1.1;c.c13leader={z:c.z,maxAdvance:Math.max(0,gap-.8)+Math.max(0,obstruction.v)*dt};c.v=Math.min(c.v,Math.max(0,obstruction.v+(gap-3)/1.6))}
 }
